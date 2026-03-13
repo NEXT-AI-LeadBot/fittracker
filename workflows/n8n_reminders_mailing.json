@@ -1,0 +1,316 @@
+{
+  "name": "FitTracker Reminders & Mailing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerUnit": "day",
+              "triggerValue": 1
+            }
+          ]
+        }
+      },
+      "id": "Schedule_Daily",
+      "name": "Daily Trigger",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 250]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3211/api/data",
+        "authentication": "headerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cookie",
+              "value": "fittracker_session=YOUR_SESSION_TOKEN"
+            }
+          ]
+        }
+      },
+      "id": "Get_All_Clients",
+      "name": "Get All Clients Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 250]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "expression": "{{ $json.clients }}"
+      },
+      "id": "Loop_Clients",
+      "name": "Loop Each Client",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 3,
+      "position": [650, 250]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "{{ $json.next_workout_date }}",
+              "value2": "{{ $now.toISOString().split('T')[0] }}",
+              "operation": "equals"
+            }
+          ]
+        }
+      },
+      "id": "Check_Workout_Today",
+      "name": "Is Workout Today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [850, 150]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "{{ $json.telegram_id }}"
+            },
+            {
+              "name": "text",
+              "value": "🏋️ Напоминание о тренировке!\n\nДобрый день, {{ $json.fname }}!\n\nСегодня у вас запланирована тренировка.\n\nВремя: {{ $json.workout_time }}\nМесто: {{ $json.location || 'Ваше место тренировки' }}\n\nНе забудьте приготовиться! 💪"
+            }
+          ]
+        }
+      },
+      "id": "Send_Workout_Telegram",
+      "name": "Send Workout Reminder (Telegram)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1050, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3211/api/bot/send/email/{{ $json.id }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "{{ $json.email }}"
+            }
+          ]
+        }
+      },
+      "id": "Send_Workout_Email",
+      "name": "Send Workout Reminder (Email)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1050, 180]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "{{ $json.next_task_date }}",
+              "value2": "{{ $now.toISOString().split('T')[0] }}",
+              "operation": "equals"
+            }
+          ]
+        }
+      },
+      "id": "Check_Task_Today",
+      "name": "Is Task Today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [850, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "{{ $json.telegram_id }}"
+            },
+            {
+              "name": "text",
+              "value": "📋 Напоминание о задаче!\n\n{{ $json.fname }}, у вас есть задача:\n\n{{ $json.task_name }}\n\nДедлайн: {{ $json.task_deadline }}\n\n⏰ Не забудьте выполнить!"
+            }
+          ]
+        }
+      },
+      "id": "Send_Task_Telegram",
+      "name": "Send Task Reminder (Telegram)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "{{ $json.telegram_id }}"
+            },
+            {
+              "name": "text",
+              "value": "📊 Ваш еженедельный отчёт готов!\n\n{{ $json.fname }}, ваша статистика за неделю доступна.\n\nСкачайте отчёт командой /excel в боте FitTracker\n\n💪 Продолжайте в том же духе!"
+            }
+          ]
+        }
+      },
+      "id": "Send_Weekly_Report",
+      "name": "Send Weekly Report (Telegram)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1050, 450]
+    },
+    {
+      "parameters": {
+        "errorMessage": "❌ Ошибка отправки уведомления",
+        "triggerMessage": "⚠️ Проверьте статус отправки"
+      },
+      "id": "Error_Handler",
+      "name": "Error Handler",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1250, 400]
+    }
+  ],
+  "connections": {
+    "Schedule_Daily": {
+      "main": [
+        [
+          {
+            "node": "Get_All_Clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_All_Clients": {
+      "main": [
+        [
+          {
+            "node": "Loop_Clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop_Clients": {
+      "main": [
+        [
+          {
+            "node": "Check_Workout_Today",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check_Task_Today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Workout_Today": {
+      "main": [
+        [
+          {
+            "node": "Send_Workout_Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send_Workout_Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Check_Task_Today": {
+      "main": [
+        [
+          {
+            "node": "Send_Task_Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send_Workout_Telegram": {
+      "main": [
+        [
+          {
+            "node": "Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send_Workout_Email": {
+      "main": [
+        [
+          {
+            "node": "Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send_Task_Telegram": {
+      "main": [
+        [
+          {
+            "node": "Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send_Weekly_Report": {
+      "main": [
+        [
+          {
+            "node": "Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "instanceId": "fittracker-reminders",
+    "created": "2026-03-13T11:07:00Z",
+    "updated": "2026-03-13T11:07:00Z",
+    "description": "Ежедневные напоминания о тренировках, задачах и отчёты клиентам в Telegram и почту"
+  }
+}

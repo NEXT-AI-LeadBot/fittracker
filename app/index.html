@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTracker PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg:#080810;--s1:#0f0f1a;--s2:#14141f;--s3:#1a1a2a;--s4:#222235;
+  --border:#2a2a40;--accent:#e2ff4d;--orange:#ff6b35;--teal:#00d4aa;
+  --pink:#ff4d8b;--blue:#4d9eff;--purple:#bb86fc;--text:#f0f0fa;
+  --muted:#6b6b8a;--danger:#ff4d6b;--success:#4dffb4;--yellow:#fffac0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ══ LOGIN SCREEN ══ */
+#login-screen {
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+.login-box {
+  background:var(--s1);border:1px solid var(--border);border-radius:20px;
+  padding:40px;width:90%;max-width:420px;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  animation:fadeUp .4s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--accent);letter-spacing:4px;margin-bottom:4px;}
+.login-logo span{color:var(--orange);}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:32px;}
+.login-label{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;text-align:left;}
+.login-input{
+  width:100%;background:var(--s3);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:15px;outline:none;transition:border .2s;margin-bottom:16px;text-align:center;
+  letter-spacing:3px;
+}
+.login-input:focus{border-color:var(--accent);}
+.login-btn{
+  width:100%;padding:14px;background:var(--accent);color:#000;border:none;
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all .2s;letter-spacing:.5px;margin-top:4px;
+}
+.login-btn:hover{background:#d4eb00;transform:translateY(-1px);box-shadow:0 6px 20px rgba(226,255,77,.3);}
+.login-error{color:var(--danger);font-size:13px;margin-top:12px;display:none;}
+.login-info{font-size:12px;color:var(--muted);margin-top:20px;padding-top:20px;border-top:1px solid var(--border);}
+.days-badge{
+  display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-top:8px;
+}
+
+/* ══ EXPIRED SCREEN ══ */
+#expired-screen{
+  position:fixed;inset:0;z-index:9998;background:var(--bg);
+  display:none;align-items:center;justify-content:center;
+}
+.expired-box{
+  background:var(--s1);border:1px solid var(--danger);border-radius:20px;
+  padding:40px;width:90%;max-width:440px;text-align:center;
+}
+.expired-icon{font-size:56px;margin-bottom:16px;}
+.expired-title{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--danger);margin-bottom:12px;}
+.expired-text{font-size:14px;color:var(--muted);line-height:1.6;}
+.expired-contact{font-size:15px;color:var(--accent);font-weight:700;margin-top:20px;}
+
+/* ══ ADMIN PANEL ══ */
+#admin-screen{
+  position:fixed;inset:0;z-index:9997;background:rgba(0,0,0,.9);
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);
+}
+.admin-box{
+  background:var(--s1);border:1px solid var(--accent);border-radius:20px;
+  padding:32px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto;
+}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);margin-bottom:24px;}
+
+/* ══ APP LAYOUT ══ */
+.app{display:flex;min-height:100vh;}
+.sidebar{
+  width:68px;background:var(--s1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 0;position:fixed;top:0;left:0;height:100vh;z-index:100;
+  transition:width .3s cubic-bezier(.4,0,.2,1);overflow:hidden;
+}
+.sidebar:hover{width:210px;}
+.sidebar-logo{
+  font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);
+  letter-spacing:3px;padding:8px 16px;white-space:nowrap;width:100%;
+  text-align:center;margin-bottom:20px;
+}
+.sidebar:hover .sidebar-logo{text-align:left;padding-left:20px;}
+.sidebar-logo span{color:var(--orange);}
+.nav-item{
+  width:100%;display:flex;align-items:center;gap:12px;
+  padding:11px 18px;cursor:pointer;border:none;background:none;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  transition:all .2s;white-space:nowrap;border-left:3px solid transparent;
+}
+.nav-item:hover{color:var(--text);background:var(--s2);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(226,255,77,.06);}
+.nav-icon{font-size:19px;flex-shrink:0;width:30px;text-align:center;}
+.nav-label{opacity:0;transition:opacity .15s .1s;}
+.sidebar:hover .nav-label{opacity:1;}
+.sidebar-spacer{flex:1;}
+
+.main{margin-left:68px;flex:1;display:flex;flex-direction:column;}
+.topbar{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:12px 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;}
+.topbar-title span{color:var(--accent);}
+.topbar-right{display:flex;gap:8px;align-items:center;}
+
+/* ══ UI ELEMENTS ══ */
+.btn{padding:8px 16px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all .18s;}
+.btn-accent{background:var(--accent);color:#000;}
+.btn-accent:hover{background:#d4eb00;transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted);}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid var(--danger);}
+.btn-danger:hover{background:var(--danger);color:#fff;}
+.btn-orange{background:var(--orange);color:#000;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-xs{padding:3px 8px;font-size:11px;}
+
+.page{display:none;padding:24px;animation:fadeIn .2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
+
+.card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.card-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+
+.stat{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden;}
+.stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--c,var(--accent));}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;color:var(--c,var(--accent));}
+.stat-unit{font-size:13px;color:var(--muted);}
+.stat-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.stat-delta{font-size:12px;font-weight:700;margin-top:3px;}
+.up{color:var(--danger);}.down{color:var(--success);}.same{color:var(--muted);}
+
+.form-group{margin-bottom:12px;}
+label{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+input,select,textarea{width:100%;background:var(--s3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+select option{background:var(--s2);}
+input[type=date]{color-scheme:dark;}
+
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead{background:var(--s3);}
+th{padding:10px 12px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--s3);}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-accent{background:rgba(226,255,77,.12);color:var(--accent);}
+.badge-teal{background:rgba(0,212,170,.12);color:var(--teal);}
+.badge-orange{background:rgba(255,107,53,.12);color:var(--orange);}
+.badge-pink{background:rgba(255,77,139,.12);color:var(--pink);}
+.badge-muted{background:rgba(107,107,138,.12);color:var(--muted);}
+.badge-danger{background:rgba(255,77,107,.15);color:var(--danger);}
+.badge-green{background:rgba(77,255,180,.12);color:var(--success);}
+
+.pbar-wrap{background:var(--s3);border-radius:100px;height:6px;overflow:hidden;}
+.pbar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--accent));transition:width .5s ease;}
+
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--orange));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#000;flex-shrink:0;}
+.avatar-lg{width:52px;height:52px;font-size:18px;}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.overlay.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:26px;width:90%;max-width:640px;max-height:90vh;overflow-y:auto;position:relative;animation:modalIn .2s ease;}
+.modal-lg{max-width:860px;}
+@keyframes modalIn{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--accent);margin-bottom:20px;}
+.modal-close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;}
+.modal-close:hover{color:var(--text);}
+
+.chart-box{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.chart-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+canvas{max-height:200px;}
+
+.client-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.client-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.4);}
+.client-card.selected{border-color:var(--accent);background:rgba(226,255,77,.03);}
+.client-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--orange));opacity:0;transition:.2s;}
+.client-card:hover::before,.client-card.selected::before{opacity:1;}
+.kpi-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.kpi-chip{padding:6px 10px;border-radius:999px;background:var(--s3);border:1px solid var(--border);font-size:11px;color:var(--muted);}
+.kpi-chip strong{color:var(--text);font-weight:700;}
+.compact-note{margin-top:10px;padding:8px 10px;background:var(--s3);border-radius:8px;font-size:11px;color:var(--orange);line-height:1.45;}
+
+.sec-hdr{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--text);margin-bottom:20px;}
+.sec-hdr span{color:var(--accent);}
+
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-icon{font-size:44px;margin-bottom:10px;}
+
+.notif{position:fixed;bottom:20px;right:20px;background:var(--s1);border:1px solid var(--accent);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:600;color:var(--accent);z-index:9999;transform:translateY(60px);opacity:0;transition:all .3s;box-shadow:0 8px 30px rgba(226,255,77,.15);}
+.notif.show{transform:translateY(0);opacity:1;}
+
+/* license bar */
+.license-bar{
+  background:var(--s3);border-bottom:1px solid var(--border);
+  padding:6px 24px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--muted);
+}
+.license-bar.warn{background:rgba(255,107,53,.1);border-color:var(--orange);}
+.license-bar.critical{background:rgba(255,77,107,.1);border-color:var(--danger);}
+
+@media(max-width:768px){
+  .sidebar{width:100%;height:auto;bottom:0;top:auto;left:0;right:0;border-right:none;border-top:1px solid var(--border);flex-direction:row;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:6px 8px;gap:2px;}
+  .sidebar:hover{width:100%;}
+  .sidebar-logo,.sidebar-spacer{display:none;}
+  .nav-item{width:auto;min-width:64px;flex-direction:column;justify-content:center;gap:4px;padding:8px 10px;border-left:none;border-top:3px solid transparent;font-size:11px;border-radius:10px;}
+  .nav-item.active{border-top-color:var(--accent);border-left-color:transparent;}
+  .nav-label{opacity:1;font-size:10px;}
+  .nav-icon{width:auto;font-size:18px;}
+  .main{margin-left:0;margin-bottom:78px;}
+  .topbar{padding:12px 14px;align-items:flex-start;flex-direction:column;gap:10px;}
+  .topbar-right{width:100%;flex-wrap:wrap;}
+  .topbar-right > *{flex:1 1 140px;}
+  #global-client{width:100% !important;min-width:0;}
+  .g4,.g3{grid-template-columns:1fr 1fr;}
+  .g2{grid-template-columns:1fr;}
+  .page{padding:14px;}
+  .sec-hdr{font-size:22px;}
+  .card,.chart-box,.stat,.modal,.admin-box,.login-box,.expired-box{border-radius:12px;}
+  .modal,.admin-box{width:calc(100% - 16px);max-height:calc(100vh - 32px);padding:18px;}
+  .modal-title,.admin-title{font-size:22px;}
+  .license-bar{padding:8px 14px;align-items:flex-start;flex-direction:column;gap:4px;}
+  .notif{left:12px;right:12px;bottom:90px;}
+  .tbl-wrap{margin:0 -4px;}
+  table{min-width:720px;}
+}
+@media(max-width:540px){
+  .g4,.g3{grid-template-columns:1fr;}
+  .topbar-title{font-size:18px;}
+  .avatar-lg{width:44px;height:44px;font-size:16px;}
+  canvas{max-height:180px;}
+  table{min-width:640px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">FIT<span>PRO</span></div>
+    <div class="login-sub">Профессиональный трекер тренера</div>
+    <label class="login-label">Логин</label>
+    <input class="login-input" type="text" id="login-login" placeholder="ваш логин" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()" style="margin-bottom:12px;">
+    <label class="login-label">Пароль</label>
+    <input class="login-input" type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">ВОЙТИ →</button>
+    <div class="login-error" id="login-error">❌ Неверный пароль</div>
+    <div class="login-info">
+      Доступ предоставлен вашим тренером.<br>
+      Проблемы со входом? Свяжитесь с тренером.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     EXPIRED SCREEN
+══════════════════════════════════════════ -->
+<div id="expired-screen">
+  <div class="expired-box">
+    <div class="expired-icon">🔒</div>
+    <div class="expired-title">ДОСТУП ИСТЁК</div>
+    <div class="expired-text">
+      Срок действия вашего доступа к FitTracker PRO закончился.<br><br>
+      Для продления обратитесь к своему тренеру.
+    </div>
+    <div class="expired-contact" id="expired-contact"></div>
+    <button class="btn btn-ghost" style="margin-top:20px;width:100%;" onclick="showLogin()">← Войти с другим паролем</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADMIN PANEL
+══════════════════════════════════════════ -->
+<div id="admin-screen">
+  <div class="admin-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div class="admin-title">⚙️ ПАНЕЛЬ ТРЕНЕРА</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeAdmin()">✕ Закрыть</button>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">🔑 ПАРОЛИ ДОСТУПА</div>
+      <div id="license-list"></div>
+      <div class="divider"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label>Имя клиента</label>
+          <input id="new-lic-name" placeholder="Анна Смирнова">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Пароль</label>
+          <input id="new-lic-pass" placeholder="anna2024">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Доступ до</label>
+          <input id="new-lic-date" type="date">
+        </div>
+        <button class="btn btn-accent" style="height:38px;" onclick="addLicense()">+ Добавить</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">👤 ПАРОЛЬ ТРЕНЕРА (администратора)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label>Новый пароль тренера</label>
+          <input id="new-admin-pass" type="password" placeholder="новый пароль">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Подтвердить</label>
+          <input id="new-admin-pass2" type="password" placeholder="повторите">
+        </div>
+        <button class="btn btn-orange" style="height:38px;" onclick="changeAdminPass()">Изменить</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📞 КОНТАКТ ТРЕНЕРА (показывается клиентам при блокировке)</div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <input id="trainer-contact" placeholder="+7 999 123 45 67 | @trainer_telegram">
+        </div>
+        <button class="btn btn-accent" style="height:38px;" onclick="saveContact()">Сохранить</button>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;padding:12px;background:var(--s3);border-radius:8px;font-size:12px;color:var(--muted);">
+      💡 <strong style="color:var(--text);">Как пользоваться:</strong> Вход и доступы теперь хранятся на сервере. Здесь создаются реальные пользователи панели, задаются пароли и срок доступа. После изменений клиент входит под своим логином и паролем, а не по локальным данным браузера.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════ -->
+<div id="main-app" style="display:none;">
+<div class="app">
+
+<nav class="sidebar">
+  <div class="sidebar-logo">FIT<span>PRO</span></div>
+  <button class="nav-item active" onclick="nav('dashboard',this)"><span class="nav-icon">⚡</span><span class="nav-label">Главная</span></button>
+  <button class="nav-item" onclick="nav('clients',this)"><span class="nav-icon">👥</span><span class="nav-label">Клиенты</span></button>
+  <button class="nav-item" onclick="nav('workout',this)"><span class="nav-icon">🏋️</span><span class="nav-label">Тренировки</span></button>
+  <button class="nav-item" onclick="nav('measures',this)"><span class="nav-icon">📏</span><span class="nav-label">Замеры</span></button>
+  <button class="nav-item" onclick="nav('nutrition',this)"><span class="nav-icon">🥗</span><span class="nav-label">Питание</span></button>
+  <button class="nav-item" onclick="nav('progress',this)"><span class="nav-icon">📈</span><span class="nav-label">Прогресс</span></button>
+  <div class="sidebar-spacer"></div>
+  <button class="nav-item" id="admin-btn" onclick="openAdmin()" style="display:none;"><span class="nav-icon">⚙️</span><span class="nav-label">Настройки</span></button>
+  <button class="nav-item" onclick="exportServerExcel()" style="color:var(--teal);"><span class="nav-icon">📊</span><span class="nav-label">Скачать Excel</span></button>
+  <button class="nav-item" onclick="exportPDF()" style="color:var(--muted);"><span class="nav-icon">📄</span><span class="nav-label">Скачать PDF</span></button>
+  <button class="nav-item" id="btn-send-client" onclick="sendToClient()" style="color:var(--accent);display:none;"><span class="nav-icon">📲</span><span class="nav-label">Отправить клиенту</span></button>
+  <button class="nav-item" onclick="doLogout()"><span class="nav-icon">🚪</span><span class="nav-label">Выйти</span></button>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">FIT<span>TRACKER</span> PRO</div>
+    <div class="topbar-right">
+      <div id="license-info-bar" style="font-size:12px;"></div>
+      <select id="global-client" onchange="globalClientChange()" style="width:180px;padding:7px 10px;font-size:12px;"></select>
+      <button class="btn btn-accent btn-sm" id="btn-add-client-top" onclick="openModal('modal-add-client')">+ Клиент</button>
+    </div>
+  </div>
+  <div id="days-warning-bar" class="license-bar" style="display:none;"></div>
+
+  <!-- PAGES -->
+  <div id="page-dashboard" class="page active">
+    <div class="sec-hdr">ГЛАВНАЯ <span>ПАНЕЛЬ</span></div>
+    <div id="dash-stats" class="g4" style="margin-bottom:18px;"></div>
+    <div class="g2" style="margin-bottom:16px;">
+      <div class="chart-box"><div class="chart-title">📉 Динамика веса</div><canvas id="ch-w-dash"></canvas></div>
+      <div class="chart-box"><div class="chart-title">💪 Рабочие веса</div><canvas id="ch-wl-dash"></canvas></div>
+    </div>
+    <div class="g2">
+      <div class="chart-box"><div class="chart-title">📏 Объёмы тела</div><canvas id="ch-v-dash"></canvas></div>
+      <div class="chart-box"><div class="chart-title">🥗 Калории</div><canvas id="ch-cal-dash"></canvas></div>
+    </div>
+  </div>
+
+  <div id="page-clients" class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div class="sec-hdr" style="margin:0;">МОИ <span>КЛИЕНТЫ</span></div>
+      <button class="btn btn-accent" id="btn-add-client-page" onclick="openModal('modal-add-client')">+ Добавить</button>
+    </div>
+    <div id="clients-grid" class="g3"></div>
+  </div>
+
+  <div id="page-workout" class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div class="sec-hdr" style="margin:0;">🏋️ <span>ТРЕНИРОВКИ</span></div>
+      <button class="btn btn-accent" id="btn-add-workout" onclick="openModal('modal-add-workout')">+ Добавить</button>
+    </div>
+    <div id="workout-content"></div>
+  </div>
+
+  <div id="page-measures" class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div class="sec-hdr" style="margin:0;">📏 <span>ЗАМЕРЫ</span></div>
+      <button class="btn btn-accent" id="btn-add-measure" onclick="openModal('modal-add-measure')">+ Замер</button>
+    </div>
+    <div id="measures-content"></div>
+  </div>
+
+  <div id="page-nutrition" class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div class="sec-hdr" style="margin:0;">🥗 <span>ПИТАНИЕ</span></div>
+      <button class="btn btn-accent" id="btn-add-nutrition" onclick="openModal('modal-add-nutrition')">+ Питание</button>
+    </div>
+    <div id="nutrition-content"></div>
+  </div>
+
+  <div id="page-progress" class="page">
+    <div class="sec-hdr">ПРОГРЕСС <span>КЛИЕНТА</span></div>
+    <div id="progress-content"></div>
+  </div>
+
+</div>
+</div>
+</div><!-- /main-app -->
+
+<!-- MODALS -->
+<div id="modal-add-client" class="overlay">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('modal-add-client')">✕</button>
+  <div class="modal-title">НОВЫЙ КЛИЕНТ</div>
+  <div class="g2">
+    <div class="form-group"><label>Имя</label><input id="c-fname" placeholder="Мария"></div>
+    <div class="form-group"><label>Фамилия</label><input id="c-lname" placeholder="Иванова"></div>
+  </div>
+  <div class="g3">
+    <div class="form-group"><label>Возраст</label><input id="c-age" type="number" placeholder="28"></div>
+    <div class="form-group"><label>Пол</label><select id="c-gender"><option value="Ж">Женский</option><option value="М">Мужской</option></select></div>
+    <div class="form-group"><label>Рост (см)</label><input id="c-height" type="number" placeholder="165"></div>
+  </div>
+  <div class="g2">
+    <div class="form-group"><label>Стартовый вес (кг)</label><input id="c-sw" type="number" step=".1" placeholder="68.0"></div>
+    <div class="form-group"><label>Целевой вес (кг)</label><input id="c-gw" type="number" step=".1" placeholder="60.0"></div>
+  </div>
+  <div class="g2">
+    <div class="form-group"><label>Цель</label>
+      <select id="c-goal"><option value="loss">📉 Похудение</option><option value="gain">📈 Набор массы</option><option value="keep">⚖️ Поддержание</option></select>
+    </div>
+    <div class="form-group"><label>Активность</label>
+      <select id="c-activity">
+        <option value="1.2">Минимальная</option><option value="1.375">Лёгкая</option>
+        <option value="1.55" selected>Средняя</option><option value="1.725">Высокая</option><option value="1.9">Спортсмен</option>
+      </select>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="form-group"><label>Телефон</label><input id="c-phone" placeholder="+7 999..."></div>
+    <div class="form-group"><label>Дата начала</label><input id="c-start" type="date"></div>
+  </div>
+  <div class="form-group"><label>Заметки</label><textarea id="c-notes" rows="2"></textarea></div>
+  <button class="btn btn-accent" style="width:100%;padding:12px;" onclick="saveClient()">✓ СОХРАНИТЬ</button>
+</div>
+</div>
+
+<div id="modal-add-workout" class="overlay">
+<div class="modal modal-lg">
+  <button class="modal-close" onclick="closeModal('modal-add-workout')">✕</button>
+  <div class="modal-title" id="workout-modal-title">ТРЕНИРОВКА</div>
+  <div class="g3">
+    <div class="form-group"><label>Клиент</label><select id="w-client"></select></div>
+    <div class="form-group"><label>Дата</label><input id="w-date" type="date"></div>
+    <div class="form-group"><label>Тип</label>
+      <select id="w-type"><option>Силовая</option><option>Кардио</option><option>HIIT</option><option>Функциональная</option><option>Йога</option></select>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="form-group"><label>Длительность (мин)</label><input id="w-dur" type="number" placeholder="60"></div>
+    <div class="form-group"><label>Пульс (уд/мин)</label><input id="w-hr" type="number" placeholder="130"></div>
+    <div class="form-group"><label>Самочувствие</label>
+      <select id="w-feel"><option>5⭐ Отлично</option><option>4⭐ Хорошо</option><option>3⭐ Нормально</option><option>2⭐ Устал</option><option>1⭐ Плохо</option></select>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div class="card-title" style="margin:0;">💪 УПРАЖНЕНИЯ</div>
+    <button class="btn btn-ghost btn-sm" onclick="addExRow()">+ Упражнение</button>
+  </div>
+  <div id="ex-rows"></div>
+  <div class="divider"></div>
+  <div class="form-group"><label>Заметки тренера</label><textarea id="w-notes" rows="2"></textarea></div>
+  <button class="btn btn-accent" id="workout-save-btn" style="width:100%;padding:12px;" onclick="saveWorkout()">💾 СОХРАНИТЬ</button>
+</div>
+</div>
+
+<div id="modal-add-measure" class="overlay">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('modal-add-measure')">✕</button>
+  <div class="modal-title" id="measure-modal-title">ЗАМЕР</div>
+  <div class="g2">
+    <div class="form-group"><label>Клиент</label><select id="m-client"></select></div>
+    <div class="form-group"><label>Дата</label><input id="m-date" type="date"></div>
+  </div>
+  <div class="g2">
+    <div class="form-group"><label>Вес (кг)</label><input id="m-w" type="number" step=".1"></div>
+    <div class="form-group"><label>% Жира</label><input id="m-fat" type="number" step=".1"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+    <div class="form-group"><label>Грудь (см)</label><input id="m-chest" type="number" step=".5"></div>
+    <div class="form-group"><label>Талия (см)</label><input id="m-waist" type="number" step=".5"></div>
+    <div class="form-group"><label>Бёдра (см)</label><input id="m-hips" type="number" step=".5"></div>
+    <div class="form-group"><label>Плечо П</label><input id="m-ar" type="number" step=".5"></div>
+    <div class="form-group"><label>Плечо Л</label><input id="m-al" type="number" step=".5"></div>
+    <div class="form-group"><label>Бедро П</label><input id="m-tr" type="number" step=".5"></div>
+    <div class="form-group"><label>Бедро Л</label><input id="m-tl" type="number" step=".5"></div>
+    <div class="form-group"><label>Голень</label><input id="m-calf" type="number" step=".5"></div>
+  </div>
+  <div class="form-group"><label>Заметки</label><textarea id="m-notes" rows="2"></textarea></div>
+  <button class="btn btn-accent" id="measure-save-btn" style="width:100%;padding:12px;" onclick="saveMeasure()">💾 СОХРАНИТЬ</button>
+</div>
+</div>
+
+<div id="modal-add-nutrition" class="overlay">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('modal-add-nutrition')">✕</button>
+  <div class="modal-title" id="nutrition-modal-title">ПИТАНИЕ</div>
+  <div class="g2">
+    <div class="form-group"><label>Клиент</label><select id="n-client"></select></div>
+    <div class="form-group"><label>Дата</label><input id="n-date" type="date"></div>
+  </div>
+  <div class="g2">
+    <div class="form-group"><label>Калории факт</label><input id="n-cal" type="number"></div>
+    <div class="form-group"><label>Норма (авто или вручную)</label><input id="n-norm" type="number"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;">
+    <div class="form-group"><label>Белки (г)</label><input id="n-prot" type="number"></div>
+    <div class="form-group"><label>Жиры (г)</label><input id="n-fat" type="number"></div>
+    <div class="form-group"><label>Углеводы (г)</label><input id="n-carb" type="number"></div>
+    <div class="form-group"><label>Вода (мл)</label><input id="n-water" type="number"></div>
+  </div>
+  <div class="form-group"><label>Коррекция питания</label><input id="n-corr" placeholder="Снизить углеводы -20г"></div>
+  <div class="form-group"><label>Причина</label><input id="n-reason" placeholder="Вес встал 3 дня"></div>
+  <button class="btn btn-accent" id="nutrition-save-btn" style="width:100%;padding:12px;" onclick="saveNutrition()">💾 СОХРАНИТЬ</button>
+</div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// LICENSE CONFIG — тренер меняет здесь
+// ══════════════════════════════════════════════
+const STORAGE_KEY = 'fitpro_licenses';
+const DATA_KEY    = 'fitpro_data_v4';
+
+
+// ── Серверное API ──
+async function api(method, url, body) {
+  const opts = { method, headers:{'Content-Type':'application/json'}, credentials:'include' };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({ error: 'Ошибка сервера' }));
+    throw new Error(err.error || err.detail || err.details || 'Ошибка');
+  }
+  return r.json();
+}
+
+function getTrainerPrefs() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) return JSON.parse(stored);
+  const def = { trainerContact:'' };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+  return def;
+}
+function saveTrainerPrefs(prefs) { localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); }
+function ensureAdmin(action = 'Это действие') {
+  if (currentUser?.isAdmin) return true;
+  notify(`⛔ ${action} доступно только тренеру`, 3500);
+  return false;
+}
+function setAdminOnlyUi() {
+  const canEdit = !!currentUser?.isAdmin;
+  ['btn-add-client-top','btn-add-client-page','btn-add-workout','btn-add-measure','btn-add-nutrition','btn-send-client'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = canEdit ? '' : 'none';
+  });
+}
+let adminUsers = [];
+
+let editingWorkoutId = null;
+let editingMeasureId = null;
+let editingNutritionId = null;
+
+let currentUser = null;
+let db = normalizeDb(JSON.parse(localStorage.getItem(DATA_KEY) || '{"clients":[],"workouts":[],"measures":[],"nutrition":[],"notes":[]}'));
+let selectedClient = null;
+let charts = {};
+let exRows = [];
+let _syncTimer = null;
+
+function normalizeDb(raw = {}) {
+  const clientsRaw = Array.isArray(raw.clients) ? raw.clients : Object.values(raw.clients || {});
+  return {
+    clients: clientsRaw,
+    workouts: Array.isArray(raw.workouts) ? raw.workouts : Array.isArray(raw.logs) ? raw.logs : [],
+    measures: Array.isArray(raw.measures) ? raw.measures : Array.isArray(raw.measurements) ? raw.measurements : [],
+    nutrition: Array.isArray(raw.nutrition) ? raw.nutrition : [],
+    notes: Array.isArray(raw.notes) ? raw.notes : []
+  };
+}
+
+function toServerDb(localDb = {}) {
+  const normalized = normalizeDb(localDb);
+  const clientsObj = {};
+  normalized.clients.forEach(c => { clientsObj[c.id] = c; });
+  return {
+    clients: clientsObj,
+    logs: normalized.workouts,
+    workouts: normalized.workouts,
+    measurements: normalized.measures,
+    measures: normalized.measures,
+    nutrition: normalized.nutrition,
+    notes: normalized.notes
+  };
+}
+
+// saveDB — сохраняет локально и синхронизирует с сервером
+function saveDB() {
+  db = normalizeDb(db);
+  localStorage.setItem(DATA_KEY, JSON.stringify(db));
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(()=>{
+    api('POST','/api/data/sync', toServerDb(db)).catch(e=>console.warn('sync error:', e.message));
+  }, 1000);
+}
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+async function doLogin() {
+  const loginVal = (document.getElementById('login-login')?.value || '').trim();
+  const passVal  = document.getElementById('login-pass').value.trim();
+  if (!loginVal || !passVal) {
+    document.getElementById('login-error').style.display = 'block';
+    return;
+  }
+  try {
+    const res = await api('POST', '/api/login', { login: loginVal, password: passVal });
+    currentUser = { name: res.name, isAdmin: res.is_superadmin, expiry: res.paid_until || '2099-12-31' };
+    // Загружаем данные с сервера поверх localStorage
+    const data = await api('GET', '/api/data');
+    db = normalizeDb(data);
+    localStorage.setItem(DATA_KEY, JSON.stringify(db));
+    enterApp();
+  } catch(e) {
+    const el = document.getElementById('login-error');
+    el.textContent = '❌ ' + e.message;
+    el.style.display = 'block';
+    document.getElementById('login-pass').value = '';
+  }
+}
+
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+
+  document.getElementById('admin-btn').style.display = currentUser.isAdmin ? 'flex' : 'none';
+  setAdminOnlyUi();
+
+  // Days remaining warning
+  if (!currentUser.isAdmin) {
+    const today = new Date();
+    const exp = new Date(currentUser.expiry);
+    const days = Math.ceil((exp - today) / 86400000);
+    const bar = document.getElementById('days-warning-bar');
+    const licInfo = document.getElementById('license-info-bar');
+    licInfo.innerHTML = `<span style="color:var(--muted);">Доступ до: </span><strong style="color:${days<=7?'var(--danger)':days<=30?'var(--orange)':'var(--teal)'};">${currentUser.expiry}</strong>`;
+
+    if (days <= 7) {
+      bar.style.display = 'flex';
+      bar.className = 'license-bar critical';
+      bar.innerHTML = `🔴 Доступ истекает через <strong style="color:var(--danger);margin:0 4px;">${days} дн.</strong> Свяжитесь с тренером для продления. ${getTrainerPrefs().trainerContact || ''}`;
+    } else if (days <= 30) {
+      bar.style.display = 'flex';
+      bar.className = 'license-bar warn';
+      bar.innerHTML = `🟠 Доступ истекает через <strong style="color:var(--orange);margin:0 4px;">${days} дн.</strong> ${currentUser.expiry}`;
+    }
+  } else {
+    document.getElementById('license-info-bar').innerHTML = `<span class="badge badge-accent">👑 Тренер</span>`;
+  }
+
+  db = normalizeDb(db);
+  selectedClient = db.clients[0]?.id || null;
+  populateSelects();
+  renderDashboard();
+}
+
+async function doLogout() {
+  try { await api('POST', '/api/logout'); } catch(e) {}
+  currentUser = null;
+  localStorage.removeItem(DATA_KEY);
+  db = { clients:[], workouts:[], measures:[], nutrition:[], notes:[] };
+  document.getElementById('main-app').style.display = 'none';
+  if (document.getElementById('login-login')) document.getElementById('login-login').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function showLogin() {
+  document.getElementById('expired-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ══════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════
+function openAdmin() {
+  if (!currentUser?.isAdmin) return;
+  document.getElementById('admin-screen').style.display = 'flex';
+  const prefs = getTrainerPrefs();
+  document.getElementById('trainer-contact').value = prefs.trainerContact || '';
+  const d = new Date(); d.setMonth(d.getMonth()+3);
+  document.getElementById('new-lic-date').value = d.toISOString().split('T')[0];
+  renderLicenseList();
+}
+
+function closeAdmin() { document.getElementById('admin-screen').style.display = 'none'; }
+
+async function renderLicenseList() {
+  const container = document.getElementById('license-list');
+  container.innerHTML = '<div style="color:var(--muted);text-align:center;padding:16px;">Загрузка...</div>';
+  try {
+    adminUsers = await api('POST', '/api/admin/users');
+    container.innerHTML = adminUsers.length ? `
+      <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 90px;gap:8px;margin-bottom:8px;">
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;">ПОЛЬЗОВАТЕЛЬ</div>
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;">СТАТУС</div>
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;">ДОСТУП ДО</div>
+        <div></div>
+      </div>
+      ${adminUsers.map(u => {
+        const expired = u.paid_until < new Date().toISOString().split('T')[0];
+        return `<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 90px;gap:8px;align-items:center;padding:8px;background:var(--s3);border-radius:8px;margin-bottom:6px;">
+          <div><div style="font-weight:600;font-size:13px;">${u.name}</div><div style="font-size:11px;color:var(--accent);font-family:monospace;">${u.login}</div></div>
+          <div>${u.is_superadmin ? '<span class="badge badge-accent">Тренер</span>' : (u.active ? '<span class="badge badge-green">Активен</span>' : '<span class="badge badge-danger">Отключён</span>')}</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="date" value="${u.paid_until}" onchange="updateExpiry(${u.id},this.value)" style="font-size:12px;padding:4px 8px;">
+            ${expired ? '<span class="badge badge-danger">Истёк</span>' : ''}
+          </div>
+          <button class="btn ${u.active ? 'btn-danger' : 'btn-accent'} btn-xs" onclick="toggleUser(${u.id})">${u.active ? 'Выкл' : 'Вкл'}</button>
+        </div>`;
+      }).join('')}` : '<div style="color:var(--muted);text-align:center;padding:16px;">Нет пользователей</div>';
+  } catch (e) {
+    container.innerHTML = `<div style="color:var(--danger);text-align:center;padding:16px;">${e.message}</div>`;
+  }
+}
+
+async function addLicense() {
+  const name = document.getElementById('new-lic-name').value.trim();
+  const pass = document.getElementById('new-lic-pass').value.trim();
+  const expiry = document.getElementById('new-lic-date').value;
+  if (!name || !pass || !expiry) { notify('⚠️ Заполните все поля'); return; }
+  const login = name.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '.').replace(/^\.+|\.+$/g, '') || `client.${Date.now()}`;
+  try {
+    await api('POST', '/api/admin/create-user', { login, password: pass, name, paid_until: expiry });
+    document.getElementById('new-lic-name').value = '';
+    document.getElementById('new-lic-pass').value = '';
+    await renderLicenseList();
+    notify('✅ Пользователь добавлен!');
+  } catch (e) {
+    notify('❌ ' + e.message, 3500);
+  }
+}
+
+async function toggleUser(userId) {
+  try {
+    await api('POST', '/api/admin/toggle-user', { user_id: userId });
+    await renderLicenseList();
+    notify('✅ Статус обновлён');
+  } catch (e) {
+    notify('❌ ' + e.message, 3500);
+  }
+}
+
+async function updateExpiry(userId, val) {
+  try {
+    await api('POST', '/api/admin/update-expiry', { user_id: userId, paid_until: val });
+    await renderLicenseList();
+    notify('✅ Дата обновлена');
+  } catch (e) {
+    notify('❌ ' + e.message, 3500);
+  }
+}
+
+async function changeAdminPass() {
+  const p1 = document.getElementById('new-admin-pass').value;
+  const p2 = document.getElementById('new-admin-pass2').value;
+  if (!p1) { notify('⚠️ Введите пароль'); return; }
+  if (p1 !== p2) { notify('⚠️ Пароли не совпадают'); return; }
+  try {
+    const me = await api('GET', '/api/me');
+    await api('POST', '/api/admin/change-password', { user_id: me.id, new_password: p1 });
+    document.getElementById('new-admin-pass').value = '';
+    document.getElementById('new-admin-pass2').value = '';
+    notify('✅ Пароль тренера изменён!');
+  } catch (e) {
+    notify('❌ ' + e.message, 3500);
+  }
+}
+
+function saveContact() {
+  const v = document.getElementById('trainer-contact').value;
+  const prefs = getTrainerPrefs();
+  prefs.trainerContact = v;
+  saveTrainerPrefs(prefs);
+  notify('✅ Контакт сохранён');
+}
+
+// ══════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════
+function nav(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  el.classList.add('active');
+  if (page==='dashboard') renderDashboard();
+  if (page==='clients') renderClients();
+  if (page==='workout') renderWorkouts();
+  if (page==='measures') renderMeasures();
+  if (page==='nutrition') renderNutrition();
+  if (page==='progress') renderProgress();
+}
+
+function globalClientChange() {
+  selectedClient = document.getElementById('global-client').value || null;
+  const cur = document.querySelector('.page.active');
+  if (cur) nav(cur.id.replace('page-',''), document.querySelector('.nav-item.active'));
+}
+
+function refreshActivePage() {
+  const cur = document.querySelector('.page.active');
+  const navBtn = document.querySelector('.nav-item.active');
+  if (cur && navBtn) nav(cur.id.replace('page-',''), navBtn);
+}
+
+// ══════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════
+function openModal(id) {
+  if (id.startsWith('modal-add-') && !ensureAdmin('Редактирование данных')) return;
+  document.getElementById(id).classList.add('open');
+  populateSelects();
+  const today = new Date().toISOString().split('T')[0];
+  ['w-date','m-date','n-date'].forEach(fid => { const el=document.getElementById(fid); if(el&&!el.value) el.value=today; });
+  if (id==='modal-add-workout' && !document.getElementById('ex-rows').children.length) addExRow();
+  if (id==='modal-add-nutrition') prefillNorm();
+}
+function closeModal(id) { if (id==='modal-add-workout') resetWorkoutForm(); if (id==='modal-add-measure') resetMeasureForm(); if (id==='modal-add-nutrition') resetNutritionForm(); document.getElementById(id).classList.remove('open'); }
+
+function populateSelects() {
+  ['w-client','m-client','n-client'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const v = el.value;
+    el.innerHTML = db.clients.map(c=>`<option value="${c.id}">${c.fname} ${c.lname}</option>`).join('');
+    if (v) el.value = v;
+    else if (selectedClient) el.value = selectedClient;
+  });
+  const gc = document.getElementById('global-client');
+  const gv = gc.value;
+  gc.innerHTML = '<option value="">— Клиент —</option>' + db.clients.map(c=>`<option value="${c.id}">${c.fname} ${c.lname}</option>`).join('');
+  if (gv) gc.value = gv;
+  else if (selectedClient) gc.value = selectedClient;
+}
+
+
+function setModalMode(kind, isEdit) {
+  const titles = {
+    workout: document.getElementById('workout-modal-title'),
+    measure: document.getElementById('measure-modal-title'),
+    nutrition: document.getElementById('nutrition-modal-title')
+  };
+  const buttons = {
+    workout: document.getElementById('workout-save-btn'),
+    measure: document.getElementById('measure-save-btn'),
+    nutrition: document.getElementById('nutrition-save-btn')
+  };
+  const titleMap = {
+    workout: isEdit ? 'РЕДАКТИРОВАНИЕ ТРЕНИРОВКИ' : 'ТРЕНИРОВКА',
+    measure: isEdit ? 'РЕДАКТИРОВАНИЕ ЗАМЕРА' : 'ЗАМЕР',
+    nutrition: isEdit ? 'РЕДАКТИРОВАНИЕ ПИТАНИЯ' : 'ПИТАНИЕ'
+  };
+  const buttonMap = {
+    workout: isEdit ? '💾 СОХРАНИТЬ ИЗМЕНЕНИЯ' : '💾 СОХРАНИТЬ',
+    measure: isEdit ? '💾 СОХРАНИТЬ ИЗМЕНЕНИЯ' : '💾 СОХРАНИТЬ',
+    nutrition: isEdit ? '💾 СОХРАНИТЬ ИЗМЕНЕНИЯ' : '💾 СОХРАНИТЬ'
+  };
+  if (titles[kind]) titles[kind].textContent = titleMap[kind];
+  if (buttons[kind]) buttons[kind].textContent = buttonMap[kind];
+}
+
+function resetWorkoutForm() {
+  editingWorkoutId = null;
+  setModalMode('workout', false);
+  ['w-date','w-dur','w-hr','w-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('w-type').selectedIndex = 0;
+  document.getElementById('w-feel').selectedIndex = 0;
+  exRows = [];
+  document.getElementById('ex-rows').innerHTML = '';
+}
+
+function resetMeasureForm() {
+  editingMeasureId = null;
+  setModalMode('measure', false);
+  ['m-date','m-w','m-fat','m-chest','m-waist','m-hips','m-ar','m-al','m-tr','m-tl','m-calf','m-notes'].forEach(id => document.getElementById(id).value = '');
+}
+
+function resetNutritionForm() {
+  editingNutritionId = null;
+  setModalMode('nutrition', false);
+  ['n-date','n-cal','n-norm','n-prot','n-fat','n-carb','n-water','n-corr','n-reason'].forEach(id => document.getElementById(id).value = '');
+}
+
+function editWorkout(id) {
+  const w = db.workouts.find(x => x.id === id);
+  if (!w) return;
+  editingWorkoutId = id;
+  setModalMode('workout', true);
+  resetWorkoutForm();
+  editingWorkoutId = id;
+  setModalMode('workout', true);
+  document.getElementById('w-client').value = w.clientId;
+  document.getElementById('w-date').value = w.date || '';
+  document.getElementById('w-type').value = w.type || 'Силовая';
+  document.getElementById('w-dur').value = w.duration || '';
+  document.getElementById('w-hr').value = w.hr || '';
+  document.getElementById('w-feel').value = w.feel || '3⭐ Нормально';
+  document.getElementById('w-notes').value = w.notes || '';
+  exRows = [];
+  document.getElementById('ex-rows').innerHTML = '';
+  (w.exercises || []).forEach(ex => {
+    addExRow();
+    const rowId = exRows[exRows.length - 1];
+    document.getElementById('en-' + rowId).value = ex.name || '';
+    document.getElementById('em-' + rowId).value = ex.muscle || '';
+    document.getElementById('es-' + rowId).value = ex.sets || '';
+    document.getElementById('er2-' + rowId).value = ex.reps || '';
+    document.getElementById('ew-' + rowId).value = ex.weight ?? '';
+    document.getElementById('ep-' + rowId).value = ex.prevWeight ?? '';
+  });
+  openModal('modal-add-workout');
+}
+
+function editMeasure(id) {
+  const m = db.measures.find(x => x.id === id);
+  if (!m) return;
+  resetMeasureForm();
+  editingMeasureId = id;
+  setModalMode('measure', true);
+  document.getElementById('m-client').value = m.clientId;
+  document.getElementById('m-date').value = m.date || '';
+  document.getElementById('m-w').value = m.weight ?? '';
+  document.getElementById('m-fat').value = m.fat ?? '';
+  document.getElementById('m-chest').value = m.chest ?? '';
+  document.getElementById('m-waist').value = m.waist ?? '';
+  document.getElementById('m-hips').value = m.hips ?? '';
+  document.getElementById('m-ar').value = m.armR ?? '';
+  document.getElementById('m-al').value = m.armL ?? '';
+  document.getElementById('m-tr').value = m.thighR ?? '';
+  document.getElementById('m-tl').value = m.thighL ?? '';
+  document.getElementById('m-calf').value = m.calf ?? '';
+  document.getElementById('m-notes').value = m.notes || '';
+  openModal('modal-add-measure');
+}
+
+function editNutrition(id) {
+  const n = db.nutrition.find(x => x.id === id);
+  if (!n) return;
+  resetNutritionForm();
+  editingNutritionId = id;
+  setModalMode('nutrition', true);
+  document.getElementById('n-client').value = n.clientId;
+  document.getElementById('n-date').value = n.date || '';
+  document.getElementById('n-cal').value = n.calFact ?? '';
+  document.getElementById('n-norm').value = n.calNorm ?? '';
+  document.getElementById('n-prot').value = n.prot ?? '';
+  document.getElementById('n-fat').value = n.fat ?? '';
+  document.getElementById('n-carb').value = n.carb ?? '';
+  document.getElementById('n-water').value = n.water ?? '';
+  document.getElementById('n-corr').value = n.correction || '';
+  document.getElementById('n-reason').value = n.reason || '';
+  openModal('modal-add-nutrition');
+}
+
+function prefillNorm() {
+  const cid = document.getElementById('n-client')?.value || selectedClient;
+  if (!cid) return;
+  const c = db.clients.find(x=>x.id===cid); if (!c) return;
+  const lm = db.measures.filter(m=>m.clientId===cid).sort((a,b)=>a.date>b.date?-1:1)[0];
+  const w = lm?.weight || c.sw;
+  const h=parseFloat(c.height),age=parseFloat(c.age),act=parseFloat(c.activity);
+  let bmr = c.gender==='Ж' ? (10*w+6.25*h-5*age-161)*act : (10*w+6.25*h-5*age+5)*act;
+  const norm = Math.round(c.goal==='loss'?bmr-500:c.goal==='gain'?bmr+300:bmr);
+  document.getElementById('n-norm').value = norm;
+  document.getElementById('n-prot').value = Math.round(w*(c.goal==='loss'?2.2:2.0));
+  document.getElementById('n-fat').value = Math.round(w);
+  document.getElementById('n-carb').value = Math.max(0,Math.round((norm-Math.round(w*(c.goal==='loss'?2.2:2.0))*4-Math.round(w)*9)/4));
+}
+
+// ══════════════════════════════════════════════
+// CLIENTS
+// ══════════════════════════════════════════════
+function saveClient() {
+  const fname=document.getElementById('c-fname').value.trim();
+  const lname=document.getElementById('c-lname').value.trim();
+  const height=parseFloat(document.getElementById('c-height').value)||0;
+  const sw=parseFloat(document.getElementById('c-sw').value)||0;
+  const gw=parseFloat(document.getElementById('c-gw').value)||0;
+  if (!fname||!lname){notify('⚠️ Имя и фамилия обязательны');return;}
+  if (!height || !sw || !gw) { notify('⚠️ Укажите рост, стартовый и целевой вес'); return; }
+  const c={id:Date.now().toString(),fname,lname,age:document.getElementById('c-age').value,gender:document.getElementById('c-gender').value,height:document.getElementById('c-height').value,sw,gw,goal:document.getElementById('c-goal').value,activity:document.getElementById('c-activity').value,phone:document.getElementById('c-phone').value,startDate:document.getElementById('c-start').value,notes:document.getElementById('c-notes').value};
+  db.clients.push(c);saveDB();closeModal('modal-add-client');
+  ['c-fname','c-lname','c-age','c-height','c-sw','c-gw','c-phone','c-start','c-notes'].forEach(id=>document.getElementById(id).value='');
+  selectedClient=c.id;populateSelects();refreshActivePage();notify('✅ Клиент добавлен!');
+}
+
+function deleteClient(id) {
+  if(!confirm('Удалить клиента? Все его тренировки, замеры и питание тоже удалятся.'))return;
+  db.clients=db.clients.filter(c=>c.id!==id);
+  db.workouts=db.workouts.filter(w=>w.clientId!==id);
+  db.measures=db.measures.filter(m=>m.clientId!==id);
+  db.nutrition=db.nutrition.filter(n=>n.clientId!==id);
+  if(selectedClient===id) selectedClient = db.clients[0]?.id || null;
+  saveDB();
+  populateSelects();refreshActivePage();notify('🗑️ Клиент и его записи удалены');
+}
+
+function renderClients() {
+  const el=document.getElementById('clients-grid');
+  if(!db.clients.length){el.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">👥</div><div style="margin-bottom:10px;">Нет клиентов</div>${currentUser?.isAdmin ? '<button class="btn btn-accent" onclick="openModal(\'modal-add-client\')">+ Добавить первого клиента</button>' : ''}</div>`;return;}
+  el.innerHTML=db.clients.map(c=>{
+    const ms=db.measures.filter(m=>m.clientId===c.id).sort((a,b)=>a.date>b.date?1:-1);
+    const last=ms.at(-1);const currW=last?.weight||c.sw;
+    const pct=c.sw!==c.gw?Math.min(100,Math.max(0,Math.round(Math.abs(c.sw-currW)/Math.abs(c.sw-c.gw)*100))):0;
+    const dw=ms.length>1?(currW-ms.at(-2).weight).toFixed(1):null;
+    const init=(c.fname[0]||'')+(c.lname[0]||'');
+    const goalB=c.goal==='loss'?'badge-teal':c.goal==='gain'?'badge-orange':'badge-muted';
+    const goalT=c.goal==='loss'?'📉 Похудение':c.goal==='gain'?'📈 Набор':'⚖️ Поддержание';
+    return `<div class="client-card ${selectedClient===c.id?'selected':''}" onclick="selectClient('${c.id}')">
+      <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;">
+        <div class="avatar">${init}</div>
+        <div style="flex:1;"><div style="font-weight:700;font-size:14px;">${c.fname} ${c.lname}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px;">${c.age} лет · ${c.gender} · ${c.height} см</div></div>
+        <span class="badge ${goalB}">${goalT}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;text-align:center;">
+        <div><div style="font-size:10px;color:var(--muted);">Старт</div><div style="font-weight:700;color:var(--muted);font-size:13px;">${c.sw} кг</div></div>
+        <div><div style="font-size:10px;color:var(--muted);">Сейчас</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);line-height:1.1;">${currW}</div>
+          <div style="font-size:10px;">${dw?`<span class="${parseFloat(dw)<0?'down':'up'}">${parseFloat(dw)>0?'+':''}${dw}</span>`:''}</div></div>
+        <div><div style="font-size:10px;color:var(--muted);">Цель</div><div style="font-weight:700;color:var(--teal);font-size:13px;">${c.gw} кг</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;">
+        <span style="color:var(--muted);">Прогресс к цели</span><span style="color:var(--teal);font-weight:700;">${pct}%</span>
+      </div>
+      <div class="pbar-wrap"><div class="pbar" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;align-items:center;">
+        <span style="font-size:11px;color:var(--muted);">${ms.length} замеров · ${db.workouts.filter(w=>w.clientId===c.id).length} тренировок</span>
+        <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteClient('${c.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectClient(id) {
+  selectedClient=id;populateSelects();renderClients();
+  nav('progress',document.querySelector('.nav-item:nth-child(7)'));
+}
+
+// ══════════════════════════════════════════════
+// WORKOUTS
+// ══════════════════════════════════════════════
+function addExRow() {
+  const id=Date.now();exRows.push(id);
+  const d=document.createElement('div');
+  d.id='er-'+id;
+  d.style.cssText='display:grid;grid-template-columns:200px 120px 50px 60px 70px 70px auto;gap:6px;align-items:center;padding:7px;background:var(--s3);border-radius:7px;margin-bottom:5px;';
+  d.innerHTML=`<input placeholder="Упражнение" id="en-${id}" style="font-size:12px;">
+    <input placeholder="Мышцы" id="em-${id}" style="font-size:12px;">
+    <input type="number" placeholder="Сет" id="es-${id}" style="font-size:12px;">
+    <input placeholder="Повт" id="er2-${id}" style="font-size:12px;">
+    <input type="number" step=".5" placeholder="кг" id="ew-${id}" style="font-size:12px;">
+    <input placeholder="Пред.кг" id="ep-${id}" style="font-size:12px;">
+    <button class="btn btn-danger btn-xs" onclick="removeExRow(${id})">✕</button>`;
+  document.getElementById('ex-rows').appendChild(d);
+}
+function removeExRow(id){document.getElementById('er-'+id)?.remove();exRows=exRows.filter(x=>x!==id);}
+
+function saveWorkout() {
+  const clientId=document.getElementById('w-client').value;
+  const date=document.getElementById('w-date').value;
+  if(!clientId||!date){notify('⚠️ Клиент и дата обязательны');return;}
+  const exercises=exRows.map(id=>({
+    name:document.getElementById('en-'+id)?.value.trim()||'',
+    muscle:document.getElementById('em-'+id)?.value.trim()||'',
+    sets:document.getElementById('es-'+id)?.value||'',
+    reps:document.getElementById('er2-'+id)?.value||'',
+    weight:parseFloat(document.getElementById('ew-'+id)?.value)||0,
+    prevWeight:parseFloat(document.getElementById('ep-'+id)?.value)||null,
+  })).filter(e=>e.name);
+  if(!exercises.length){notify('⚠️ Добавьте хотя бы одно упражнение');return;}
+  const payload = {id:editingWorkoutId || Date.now().toString(),clientId,date,type:document.getElementById('w-type').value,duration:document.getElementById('w-dur').value,hr:document.getElementById('w-hr').value,feel:document.getElementById('w-feel').value,notes:document.getElementById('w-notes').value,exercises};
+  const isEditing = !!editingWorkoutId;
+  if (isEditing) db.workouts = db.workouts.map(w => w.id === editingWorkoutId ? payload : w);
+  else db.workouts.push(payload);
+  selectedClient = clientId;
+  saveDB();closeModal('modal-add-workout');
+  populateSelects();refreshActivePage();notify(isEditing ? '✅ Тренировка обновлена!' : '✅ Тренировка сохранена!');
+}
+
+function renderWorkouts() {
+  const el=document.getElementById('workout-content');
+  let ws=db.workouts;
+  if(selectedClient) ws=ws.filter(w=>w.clientId===selectedClient);
+  ws=ws.sort((a,b)=>a.date>b.date?-1:1);
+  if(!ws.length){el.innerHTML=`<div class="empty"><div class="empty-icon">🏋️</div><div style="margin-bottom:10px;">Нет тренировок</div>${currentUser?.isAdmin ? '<button class="btn btn-accent" onclick="openModal(\'modal-add-workout\')">+ Добавить тренировку</button>' : ''}</div>`;return;}
+  el.innerHTML=ws.map(w=>{
+    const c=db.clients.find(x=>x.id===w.clientId);
+    return `<div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;">
+        <div class="avatar">${c?(c.fname[0]+c.lname[0]):'?'}</div>
+        <div><div style="font-weight:700;font-size:14px;">${c?c.fname+' '+c.lname:'—'}</div>
+        <div style="font-size:11px;color:var(--muted);">${w.date} · <span class="badge badge-accent">${w.type}</span> · ${w.duration||'—'} мин · ♥ ${w.hr||'—'} · ${w.feel||''}</div></div>
+      </div>
+      ${w.exercises.length?`<div class="tbl-wrap"><table><thead><tr><th>Упражнение</th><th>Мышцы</th><th>Сет.</th><th>Повт.</th><th>Вес</th><th>Пред.</th><th>Δ</th></tr></thead>
+      <tbody>${w.exercises.map(e=>{const d=e.prevWeight?(e.weight-e.prevWeight):null;
+      return `<tr><td style="font-weight:600;color:var(--purple);">${e.name}</td><td><span class="badge badge-muted">${e.muscle||'—'}</span></td><td>${e.sets||'—'}</td><td>${e.reps||'—'}</td>
+      <td style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--accent);">${e.weight||'—'}</td>
+      <td style="color:var(--muted);">${e.prevWeight||'—'}</td>
+      <td>${d!==null?`<span class="${d>0?'down':d<0?'up':'same'}">${d>0?'+':''}${d} кг</span>`:'—'}</td></tr>`;}).join('')}
+      </tbody></table></div>`:''}
+      ${w.notes?`<div style="margin-top:10px;padding:8px 12px;background:var(--s3);border-radius:7px;font-size:12px;color:var(--orange);">📝 ${w.notes}</div>`:''}<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="btn btn-ghost btn-xs" onclick="editWorkout('${w.id}')">Изменить</button></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// MEASURES
+// ══════════════════════════════════════════════
+function saveMeasure() {
+  const clientId=document.getElementById('m-client').value;
+  const date=document.getElementById('m-date').value;
+  if(!clientId||!date){notify('⚠️ Клиент и дата обязательны');return;}
+  const m={id:editingMeasureId || Date.now().toString(),clientId,date,
+    weight:parseFloat(document.getElementById('m-w').value)||null,
+    fat:parseFloat(document.getElementById('m-fat').value)||null,
+    chest:parseFloat(document.getElementById('m-chest').value)||null,
+    waist:parseFloat(document.getElementById('m-waist').value)||null,
+    hips:parseFloat(document.getElementById('m-hips').value)||null,
+    armR:parseFloat(document.getElementById('m-ar').value)||null,
+    armL:parseFloat(document.getElementById('m-al').value)||null,
+    thighR:parseFloat(document.getElementById('m-tr').value)||null,
+    thighL:parseFloat(document.getElementById('m-tl').value)||null,
+    calf:parseFloat(document.getElementById('m-calf').value)||null,
+    notes:document.getElementById('m-notes').value};
+  if (![m.weight,m.fat,m.chest,m.waist,m.hips,m.armR,m.armL,m.thighR,m.thighL,m.calf].some(v => v !== null)) {
+    notify('⚠️ Укажите хотя бы один параметр замера');
+    return;
+  }
+  const isEditing = !!editingMeasureId;
+  if (isEditing) db.measures = db.measures.map(x => x.id === editingMeasureId ? m : x);
+  else db.measures.push(m);
+  selectedClient = clientId;saveDB();closeModal('modal-add-measure');
+  populateSelects();refreshActivePage();notify(isEditing ? '✅ Замер обновлён!' : '✅ Замер сохранён!');
+}
+
+function renderMeasures() {
+  const el=document.getElementById('measures-content');
+  let ms=db.measures;
+  if(selectedClient) ms=ms.filter(m=>m.clientId===selectedClient);
+  ms=ms.sort((a,b)=>a.date>b.date?-1:1);
+  if(!ms.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📏</div><div style="margin-bottom:10px;">Нет замеров</div>${currentUser?.isAdmin ? '<button class="btn btn-accent" onclick="openModal(\'modal-add-measure\')">+ Добавить замер</button>' : ''}</div>`;return;}
+  el.innerHTML=`<div class="tbl-wrap"><table><thead><tr><th>Клиент</th><th>Дата</th><th>Вес</th><th>% жира</th><th>Грудь</th><th>Талия</th><th>Бёдра</th><th>Плечи</th><th>Бёдра ног</th><th>Голень</th><th>Δ</th><th>Комментарий</th><th></th></tr></thead>
+  <tbody>${ms.map(m=>{
+    const c=db.clients.find(x=>x.id===m.clientId);
+    const prev=db.measures.filter(x=>x.clientId===m.clientId&&x.date<m.date).sort((a,b)=>a.date>b.date?-1:1)[0];
+    const dw=prev?.weight&&m.weight?(m.weight-prev.weight).toFixed(1):null;
+    return `<tr>
+      <td><div style="display:flex;gap:7px;align-items:center;"><div class="avatar" style="width:26px;height:26px;font-size:10px;">${c?(c.fname[0]+c.lname[0]):'?'}</div><span style="font-weight:600;font-size:12px;">${c?c.fname+' '+c.lname:'—'}</span></div></td>
+      <td style="font-weight:600;">${m.date}</td>
+      <td style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);">${m.weight||'—'}</td>
+      <td style="color:var(--blue);">${m.fat?m.fat+'%':'—'}</td>
+      <td>${m.chest||'—'}</td><td style="color:var(--pink);">${m.waist||'—'}</td>
+      <td style="color:var(--orange);">${m.hips||'—'}</td>
+      <td>${m.armR||'—'}/${m.armL||'—'}</td><td>${m.thighR||'—'}/${m.thighL||'—'}</td>
+      <td>${m.calf||'—'}</td>
+      <td>${dw?`<span class="${parseFloat(dw)<0?'down':'up'}">${parseFloat(dw)>0?'+':''}${dw}</span>`:'—'}</td>
+      <td style="font-size:11px;color:var(--muted);">${m.notes||'—'}</td><td><button class="btn btn-ghost btn-xs" onclick="editMeasure('${m.id}')">Изменить</button></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+// ══════════════════════════════════════════════
+// NUTRITION
+// ══════════════════════════════════════════════
+function saveNutrition() {
+  const clientId=document.getElementById('n-client').value;
+  const date=document.getElementById('n-date').value;
+  if(!clientId||!date){notify('⚠️ Клиент и дата обязательны');return;}
+  const entry={id:editingNutritionId || Date.now().toString(),clientId,date,calFact:parseFloat(document.getElementById('n-cal').value)||null,calNorm:parseFloat(document.getElementById('n-norm').value)||null,prot:parseFloat(document.getElementById('n-prot').value)||null,fat:parseFloat(document.getElementById('n-fat').value)||null,carb:parseFloat(document.getElementById('n-carb').value)||null,water:parseFloat(document.getElementById('n-water').value)||null,correction:document.getElementById('n-corr').value,reason:document.getElementById('n-reason').value};
+  if (![entry.calFact,entry.calNorm,entry.prot,entry.fat,entry.carb,entry.water].some(v => v !== null) && !entry.correction.trim() && !entry.reason.trim()) {
+    notify('⚠️ Заполните хотя бы один показатель питания');
+    return;
+  }
+  const isEditing = !!editingNutritionId;
+  if (isEditing) db.nutrition = db.nutrition.map(x => x.id === editingNutritionId ? entry : x);
+  else db.nutrition.push(entry);
+  selectedClient = clientId;saveDB();closeModal('modal-add-nutrition');
+  populateSelects();refreshActivePage();notify(isEditing ? '✅ Питание обновлено!' : '✅ Питание сохранено!');
+}
+
+function renderNutrition() {
+  const el=document.getElementById('nutrition-content');
+  let normCard='';
+  if(selectedClient){
+    const c=db.clients.find(x=>x.id===selectedClient);
+    if(c){
+      const lm=db.measures.filter(m=>m.clientId===selectedClient).sort((a,b)=>a.date>b.date?-1:1)[0];
+      const w=lm?.weight||c.sw;
+      const h=parseFloat(c.height),age=parseFloat(c.age),act=parseFloat(c.activity);
+      let bmr=c.gender==='Ж'?(10*w+6.25*h-5*age-161)*act:(10*w+6.25*h-5*age+5)*act;
+      const norm=Math.round(c.goal==='loss'?bmr-500:c.goal==='gain'?bmr+300:bmr);
+      const prot=Math.round(w*(c.goal==='loss'?2.2:2.0));
+      const fat=Math.round(w);const carb=Math.max(0,Math.round((norm-prot*4-fat*9)/4));
+      normCard=`<div class="card" style="margin-bottom:16px;"><div class="card-title">⚡ КБЖУ НОРМА — ${c.fname} (${w} кг · ${c.goal==='loss'?'похудение':'набор'})</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+        <div class="stat" style="--c:var(--accent);"><div class="stat-val">${norm}</div><div class="stat-unit">ккал</div><div class="stat-lbl">Норма/день</div></div>
+        <div class="stat" style="--c:var(--teal);"><div class="stat-val">${prot}<span class="stat-unit">г</span></div><div class="stat-lbl">Белки</div></div>
+        <div class="stat" style="--c:var(--orange);"><div class="stat-val">${fat}<span class="stat-unit">г</span></div><div class="stat-lbl">Жиры</div></div>
+        <div class="stat" style="--c:var(--pink);"><div class="stat-val">${carb}<span class="stat-unit">г</span></div><div class="stat-lbl">Углеводы</div></div>
+        <div class="stat" style="--c:var(--blue);"><div class="stat-val">2000<span class="stat-unit">мл</span></div><div class="stat-lbl">Вода мин.</div></div>
+      </div></div>`;
+    }
+  }
+  let ns=db.nutrition;
+  if(selectedClient) ns=ns.filter(n=>n.clientId===selectedClient);
+  ns=ns.sort((a,b)=>a.date>b.date?-1:1);
+  if(!ns.length){el.innerHTML=normCard+`<div class="empty"><div class="empty-icon">🥗</div><div style="margin-bottom:10px;">Нет записей по питанию</div>${currentUser?.isAdmin ? '<button class="btn btn-accent" onclick="openModal(\'modal-add-nutrition\')">+ Добавить питание</button>' : ''}</div>`;return;}
+  el.innerHTML=normCard+`<div class="tbl-wrap"><table><thead><tr><th>Дата</th><th>Клиент</th><th>Факт</th><th>Норма</th><th>Δ</th><th>Б</th><th>Ж</th><th>У</th><th>Вода</th><th>Коррекция</th><th>Причина</th><th></th></tr></thead>
+  <tbody>${ns.map(n=>{
+    const c=db.clients.find(x=>x.id===n.clientId);
+    const d=n.calFact&&n.calNorm?n.calFact-n.calNorm:null;
+    return `<tr><td style="font-weight:600;">${n.date}</td><td style="font-weight:600;">${c?c.fname+' '+c.lname:'—'}</td>
+    <td style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--accent);">${n.calFact||'—'}</td>
+    <td style="color:var(--teal);">${n.calNorm||'—'}</td>
+    <td>${d!==null?`<span class="${d>100?'up':d<-100?'down':'same'}">${d>0?'+':''}${d}</span>`:'—'}</td>
+    <td style="color:var(--teal);">${n.prot||'—'}</td><td style="color:var(--orange);">${n.fat||'—'}</td>
+    <td style="color:var(--pink);">${n.carb||'—'}</td><td style="color:var(--blue);">${n.water||'—'}</td>
+    <td style="color:var(--accent);font-weight:600;font-size:11px;">${n.correction||'—'}</td>
+    <td style="color:var(--muted);font-size:11px;">${n.reason||'—'}</td><td><button class="btn btn-ghost btn-xs" onclick="editNutrition('${n.id}')">Изменить</button></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+// ══════════════════════════════════════════════
+// PROGRESS
+// ══════════════════════════════════════════════
+function renderProgress() {
+  const el=document.getElementById('progress-content');
+  if(!selectedClient){el.innerHTML=`<div class="empty"><div class="empty-icon">👆</div><div style="margin-bottom:10px;">Выберите клиента вверху</div><div style="font-size:12px;color:var(--muted);">Здесь будет полный прогресс, графики и история изменений</div></div>`;return;}
+  const c=db.clients.find(x=>x.id===selectedClient);if(!c)return;
+  const ms=db.measures.filter(m=>m.clientId===selectedClient).sort((a,b)=>a.date>b.date?1:-1);
+  const ws=db.workouts.filter(w=>w.clientId===selectedClient).sort((a,b)=>a.date>b.date?1:-1);
+  const ns=db.nutrition.filter(n=>n.clientId===selectedClient).sort((a,b)=>a.date>b.date?1:-1);
+  const first=ms[0],last=ms.at(-1);
+  const currW=last?.weight||c.sw;
+  const pct=c.sw!==c.gw?Math.min(100,Math.max(0,Math.round(Math.abs(c.sw-currW)/Math.abs(c.sw-c.gw)*100))):0;
+  const delta=(a,b,f)=>a&&b&&a[f]&&b[f]?(b[f]-a[f]).toFixed(1):null;
+  const dw=delta(first,last,'weight'),dwaist=delta(first,last,'waist'),dhips=delta(first,last,'hips'),dchest=delta(first,last,'chest');
+
+  el.innerHTML=`
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px;padding:18px;background:var(--s2);border-radius:14px;border:1px solid var(--border);">
+      <div class="avatar avatar-lg">${c.fname[0]}${c.lname[0]}</div>
+      <div style="flex:1;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--accent);">${c.fname} ${c.lname}</div>
+        <div style="font-size:12px;color:var(--muted);">${c.age || '—'} лет · ${c.height || '—'} см · ${c.goal==='loss'?'Снижение веса':c.goal==='gain'?'Набор массы':'Поддержание'}</div>
+        <div class="kpi-strip">
+          <div class="kpi-chip">Старт: <strong>${c.sw} кг</strong></div>
+          <div class="kpi-chip">Цель: <strong>${c.gw} кг</strong></div>
+          <div class="kpi-chip">Тренировок: <strong>${ws.length}</strong></div>
+          <div class="kpi-chip">Замеров: <strong>${ms.length}</strong></div>
+        </div>
+        ${c.notes?`<div class="compact-note">${c.notes}</div>`:''}
+      </div>
+      <div style="text-align:right;min-width:110px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">Прогресс</div>
+        <div class="pbar-wrap" style="width:120px;max-width:100%;margin-bottom:4px;"><div class="pbar" style="width:${pct}%"></div></div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--teal);">${pct}%</div>
+      </div>
+    </div>
+    <div class="g4" style="margin-bottom:16px;">
+      <div class="stat" style="--c:var(--accent);">
+        <div class="stat-val">${currW}<span class="stat-unit"> кг</span></div><div class="stat-lbl">Вес сейчас</div>
+        ${dw?`<div class="stat-delta ${parseFloat(dw)<0?'down':'up'}">${parseFloat(dw)>0?'+':''}${dw} кг</div>`:''}
+      </div>
+      <div class="stat" style="--c:var(--pink);">
+        <div class="stat-val">${last?.waist||'—'}<span class="stat-unit"> см</span></div><div class="stat-lbl">Талия</div>
+        ${dwaist?`<div class="stat-delta ${parseFloat(dwaist)<0?'down':'up'}">${parseFloat(dwaist)>0?'+':''}${dwaist} см</div>`:''}
+      </div>
+      <div class="stat" style="--c:var(--orange);">
+        <div class="stat-val">${last?.hips||'—'}<span class="stat-unit"> см</span></div><div class="stat-lbl">Бёдра</div>
+        ${dhips?`<div class="stat-delta ${parseFloat(dhips)<0?'down':'up'}">${parseFloat(dhips)>0?'+':''}${dhips} см</div>`:''}
+      </div>
+      <div class="stat" style="--c:var(--blue);">
+        <div class="stat-val">${last?.chest||'—'}<span class="stat-unit"> см</span></div><div class="stat-lbl">Грудь</div>
+        ${dchest?`<div class="stat-delta ${parseFloat(dchest)<0?'down':'up'}">${parseFloat(dchest)>0?'+':''}${dchest} см</div>`:''}
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="chart-box"><div class="chart-title">📉 Вес</div><canvas id="ch-w-p"></canvas></div>
+      <div class="chart-box"><div class="chart-title">📏 Объёмы тела</div><canvas id="ch-v-p"></canvas></div>
+    </div>
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="chart-box"><div class="chart-title">💪 Рабочие веса по упражнениям</div><canvas id="ch-wl-p"></canvas></div>
+      <div class="chart-box"><div class="chart-title">🥗 Калории факт vs норма</div><canvas id="ch-cal-p"></canvas></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title">Сравнение замеров</div>
+      ${ms.length>=2?[
+        {lbl:'Вес (кг)',f:'weight',inv:true},{lbl:'% Жира',f:'fat',inv:true},
+        {lbl:'Грудь (см)',f:'chest',inv:false},{lbl:'Талия (см)',f:'waist',inv:true},
+        {lbl:'Бёдра (см)',f:'hips',inv:false},{lbl:'Плечо П (см)',f:'armR',inv:false},
+      ].filter(p=>first[p.f]&&last[p.f]).map(p=>{
+        const d=last[p.f]-first[p.f];
+        const good=p.inv?d<0:d>0;
+        const clr=d===0?'var(--muted)':good?'var(--success)':'var(--danger)';
+        return `<div style="display:grid;grid-template-columns:120px 70px 1fr 70px 70px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;">${p.lbl}</div>
+          <div style="text-align:center;"><div style="font-size:10px;color:var(--muted);">${first.date}</div><div style="font-weight:700;color:var(--muted);">${first[p.f]}</div></div>
+          <div><div style="background:var(--s3);border-radius:3px;height:5px;overflow:hidden;"><div style="height:100%;width:${Math.min(100,Math.abs(d/first[p.f]*100))}%;background:${clr};border-radius:3px;"></div></div></div>
+          <div style="text-align:center;"><div style="font-size:10px;color:var(--muted);">${last.date}</div><div style="font-weight:700;color:var(--accent);">${last[p.f]}</div></div>
+          <div style="text-align:center;font-weight:700;font-size:13px;color:${clr};">${d>0?'+':''}${d.toFixed(1)}</div>
+        </div>`;}).join(''):'<div style="color:var(--muted);text-align:center;padding:16px;">Нужно минимум 2 замера</div>'}
+    </div>
+    <div class="card">
+      <div class="card-title">Последние тренировки</div>
+      ${ws.length?ws.slice(0,6).map(w=>`
+        <div style="padding:9px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <div style="min-width:85px;font-size:11px;color:var(--muted);padding-top:2px;">${w.date}</div>
+            <div style="flex:1;">
+              <div style="font-size:12px;font-weight:600;margin-bottom:4px;">${w.type} · ${w.duration||'—'} мин · Пульс ${w.hr||'—'}${w.feel ? ' · ' + w.feel : ''}</div>
+              ${w.exercises.map(e=>`<div style="font-size:11px;color:var(--muted);margin-bottom:2px;">
+                <span style="color:var(--purple);">${e.name}</span>
+                ${e.muscle?`<span>(${e.muscle})</span>`:''}
+                — ${e.sets}×${e.reps} @ <span style="color:var(--accent);font-weight:700;">${e.weight}кг</span>
+                ${e.prevWeight?`<span style="${e.weight>e.prevWeight?'color:var(--success)':'color:var(--danger)'}">(${e.weight>e.prevWeight?'+':''}${(e.weight-e.prevWeight).toFixed(1)})</span>`:''}
+              </div>`).join('')}
+            </div>
+            ${w.notes?`<div class="compact-note" style="max-width:180px;margin-top:0;">${w.notes}</div>`:''}<div style="display:flex;justify-content:flex-end;margin-top:10px;gap:8px;"><button class="btn btn-ghost btn-xs" onclick="editWorkout('${w.id}')">Изменить</button></div>
+          </div>
+        </div>`).join(''):'<div style="color:var(--muted);text-align:center;padding:16px;">Нет тренировок</div>'}
+    </div>`;
+
+  setTimeout(()=>{
+    if(ms.length) drawChart('ch-w-p','line',ms.map(m=>m.date),[{label:'Вес',data:ms.map(m=>m.weight),borderColor:'#e2ff4d',backgroundColor:'rgba(226,255,77,.06)',tension:.4,pointRadius:5,borderWidth:2.5}]);
+    if(ms.length) drawChart('ch-v-p','line',ms.map(m=>m.date),[
+      {label:'Талия',data:ms.map(m=>m.waist),borderColor:'#ff4d8b',tension:.4,pointRadius:4,borderWidth:2},
+      {label:'Бёдра',data:ms.map(m=>m.hips),borderColor:'#ff6b35',tension:.4,pointRadius:4,borderWidth:2},
+      {label:'Грудь',data:ms.map(m=>m.chest),borderColor:'#4d9eff',tension:.4,pointRadius:4,borderWidth:2},
+    ]);
+    const exNames=[...new Set(ws.flatMap(w=>w.exercises.map(e=>e.name)))].slice(0,4);
+    const wlDates=[...new Set(ws.map(w=>w.date))].sort();
+    const colors=['#bb86fc','#e2ff4d','#00d4aa','#ff6b35'];
+    if(exNames.length&&wlDates.length) drawChart('ch-wl-p','line',wlDates,exNames.map((ex,i)=>({label:ex,data:wlDates.map(d=>{const s=ws.find(w=>w.date===d);return s?.exercises.find(x=>x.name===ex)?.weight||null;}),borderColor:colors[i],tension:.4,pointRadius:4,borderWidth:2,spanGaps:true})));
+    if(ns.length) drawChart('ch-cal-p','bar',ns.map(n=>n.date),[{label:'Факт',data:ns.map(n=>n.calFact),backgroundColor:'rgba(0,212,170,.7)',borderRadius:4},{label:'Норма',data:ns.map(n=>n.calNorm),backgroundColor:'rgba(255,107,53,.5)',borderRadius:4}]);
+  },50);
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard() {
+  const cid=selectedClient;const c=cid?db.clients.find(x=>x.id===cid):null;
+  const ms=cid?db.measures.filter(m=>m.clientId===cid).sort((a,b)=>a.date>b.date?1:-1):[];
+  const ws2=cid?db.workouts.filter(w=>w.clientId===cid):[];
+  const ns=cid?db.nutrition.filter(n=>n.clientId===cid).sort((a,b)=>a.date>b.date?1:-1):[];
+  const last=ms.at(-1);const first=ms[0];
+  const currW=last?.weight||c?.sw||0;
+  const pct=c&&c.sw!==c.gw?Math.min(100,Math.max(0,Math.round(Math.abs(c.sw-currW)/Math.abs(c.sw-c.gw)*100))):0;
+  document.getElementById('dash-stats').innerHTML=c?`
+    <div class="stat" style="--c:var(--accent);"><div class="stat-val">${currW}<span class="stat-unit"> кг</span></div><div class="stat-lbl">Текущий вес</div>
+    ${first&&last&&first!==last?`<div class="stat-delta ${last.weight<first.weight?'down':'up'}">${(last.weight-first.weight)>0?'+':''}${(last.weight-first.weight).toFixed(1)} кг</div>`:''}</div>
+    <div class="stat" style="--c:var(--teal);"><div class="stat-val">${pct}<span class="stat-unit">%</span></div><div class="stat-lbl">Прогресс к цели</div><div class="pbar-wrap" style="margin-top:7px;"><div class="pbar" style="width:${pct}%"></div></div></div>
+    <div class="stat" style="--c:var(--orange);"><div class="stat-val">${ws2.length}</div><div class="stat-lbl">Тренировок всего</div></div>
+    <div class="stat" style="--c:var(--purple);"><div class="stat-val">${ms.length}</div><div class="stat-lbl">Замеров всего</div></div>`
+    :`<div style="grid-column:1/-1;color:var(--muted);text-align:center;padding:20px;font-size:14px;">👆 Выберите клиента в верхнем меню<div style="margin-top:8px;font-size:12px;">Панель покажет текущий вес, прогресс, тренировки и питание</div></div>`;
+  setTimeout(()=>{
+    if(!ms.length) return;
+    drawChart('ch-w-dash','line',ms.map(m=>m.date),[{label:'Вес',data:ms.map(m=>m.weight),borderColor:'#e2ff4d',backgroundColor:'rgba(226,255,77,.06)',tension:.4,pointRadius:4,borderWidth:2.5}]);
+    drawChart('ch-v-dash','line',ms.map(m=>m.date),[
+      {label:'Талия',data:ms.map(m=>m.waist),borderColor:'#ff4d8b',tension:.4,pointRadius:3,borderWidth:2},
+      {label:'Бёдра',data:ms.map(m=>m.hips),borderColor:'#ff6b35',tension:.4,pointRadius:3,borderWidth:2},
+      {label:'Грудь',data:ms.map(m=>m.chest),borderColor:'#4d9eff',tension:.4,pointRadius:3,borderWidth:2},
+    ]);
+    const exN=[...new Set(ws2.flatMap(w=>w.exercises.map(e=>e.name)))].slice(0,3);
+    const wlD=[...new Set(ws2.map(w=>w.date))].sort();
+    const cols=['#bb86fc','#e2ff4d','#00d4aa'];
+    if(exN.length&&wlD.length) drawChart('ch-wl-dash','line',wlD,exN.map((ex,i)=>({label:ex,data:wlD.map(d=>{const s=ws2.find(w=>w.date===d);return s?.exercises.find(x=>x.name===ex)?.weight||null;}),borderColor:cols[i],tension:.4,pointRadius:4,borderWidth:2,spanGaps:true})));
+    if(ns.length) drawChart('ch-cal-dash','bar',ns.map(n=>n.date),[{label:'Факт',data:ns.map(n=>n.calFact),backgroundColor:'rgba(0,212,170,.7)',borderRadius:4},{label:'Норма',data:ns.map(n=>n.calNorm),backgroundColor:'rgba(255,107,53,.5)',borderRadius:4}]);
+  },50);
+}
+
+// ══════════════════════════════════════════════
+// CHART
+// ══════════════════════════════════════════════
+function drawChart(id,type,labels,datasets) {
+  const el=document.getElementById(id);if(!el)return;
+  if(charts[id]){charts[id].destroy();}
+  charts[id]=new Chart(el,{type,data:{labels,datasets},options:{responsive:true,plugins:{legend:{labels:{color:'#6b6b8a',font:{family:'DM Sans',size:10},boxWidth:10}},tooltip:{backgroundColor:'#1a1a2a',borderColor:'#2a2a40',borderWidth:1,titleColor:'#e2ff4d',bodyColor:'#f0f0fa'}},scales:{x:{ticks:{color:'#6b6b8a',font:{family:'DM Sans',size:9}},grid:{color:'#1a1a28'}},y:{ticks:{color:'#6b6b8a',font:{family:'DM Sans',size:9}},grid:{color:'#1a1a28'}}}}});
+}
+
+// ══════════════════════════════════════════════
+// NOTIFY
+// ══════════════════════════════════════════════
+function notify(msg,d=2500){const el=document.getElementById('notif');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),d);}
+
+// ══════════════════════════════════════════════
+// ОТПРАВИТЬ КЛИЕНТУ — встраивает данные в HTML
+// ══════════════════════════════════════════════
+function sendToClient() {
+  const cid = selectedClient;
+  if (!cid) { notify('⚠️ Выберите клиента вверху'); return; }
+  const c = db.clients.find(x => x.id === cid);
+  if (!c) return;
+
+  notify('⏳ Готовлю файл для клиента...');
+
+  // Данные только этого клиента
+  const clientDB = {
+    clients:   db.clients.filter(x => x.id === cid),
+    workouts:  db.workouts.filter(x => x.clientId === cid),
+    measures:  db.measures.filter(x => x.clientId === cid),
+    nutrition: db.nutrition.filter(x => x.clientId === cid),
+  };
+
+  // Лицензия только этого клиента
+  const lic = getLicenses();
+  const clientLic = lic.licenses.find(l => {
+    // Ищем по имени клиента
+    return l.name.toLowerCase().includes(c.fname.toLowerCase()) ||
+           l.name.toLowerCase().includes(c.lname.toLowerCase());
+  });
+
+  const clientLicData = {
+    adminPass: '~~hidden~~', // тренерский пароль скрыт
+    trainerContact: lic.trainerContact || '',
+    licenses: clientLic ? [clientLic] : [],
+  };
+
+  // Читаем текущий HTML файл через fetch и встраиваем данные
+  fetch(window.location.href)
+    .then(r => r.text())
+    .then(html => {
+      // Заменяем функцию loadDemo() чтобы она загружала данные клиента
+      const dataScript = `
+// ── PRELOADED CLIENT DATA ──
+(function() {
+  const preloaded = ${JSON.stringify(clientDB)};
+  const preloadedLic = ${JSON.stringify(clientLicData)};
+  // Записываем данные в localStorage при первом открытии
+  const existing = localStorage.getItem('${DATA_KEY}');
+  if (!existing || JSON.parse(existing).clients.length === 0) {
+    localStorage.setItem('${DATA_KEY}', JSON.stringify(preloaded));
+  }
+  // Лицензию всегда обновляем из файла
+  const existingLic = localStorage.getItem('${STORAGE_KEY}');
+  if (existingLic) {
+    const parsed = JSON.parse(existingLic);
+    // Добавляем клиентскую лицензию если её нет
+    preloadedLic.licenses.forEach(nl => {
+      if (!parsed.licenses.find(l => l.pass === nl.pass)) {
+        parsed.licenses.push(nl);
+      } else {
+        // Обновляем дату
+        const idx = parsed.licenses.findIndex(l => l.pass === nl.pass);
+        if (idx >= 0) parsed.licenses[idx] = nl;
+      }
+    });
+    parsed.trainerContact = preloadedLic.trainerContact;
+    localStorage.setItem('${STORAGE_KEY}', JSON.stringify(parsed));
+  } else {
+    localStorage.setItem('${STORAGE_KEY}', JSON.stringify(preloadedLic));
+  }
+})();`;
+
+      // Вставляем скрипт перед закрывающим </body>
+      const finalHtml = html.replace('</body>', dataScript + '\n</body>');
+
+      // Скачиваем
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FitTracker_${c.fname}_${c.lname}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notify(`✅ Файл готов! Отправьте клиенту FitTracker_${c.fname}_${c.lname}.html`, 4000);
+    })
+    .catch(() => {
+      // fetch не работает для file:// — используем альтернативу
+      notify('⚠️ Загрузите файл через веб-сервер (GitHub Pages) для этой функции', 4000);
+    });
+}
+
+
+async function exportPDF() {
+  if (!selectedClient) { notify('⚠️ Выберите клиента для выгрузки'); return; }
+  notify('⏳ Генерирую PDF...');
+  try {
+    const r = await fetch(`/api/export/pdf/${selectedClient}`, { credentials:'include' });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ error: 'Ошибка сервера' }));
+      throw new Error(err.error || 'Ошибка генерации PDF');
+    }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const cd = r.headers.get('Content-Disposition') || '';
+    const utfMatch = cd.match(/filename\*=UTF-8''([^;]+)/i);
+    const plainMatch = cd.match(/filename="?([^";]+)"?/i);
+    a.href = url;
+    a.download = utfMatch ? decodeURIComponent(utfMatch[1]) : (plainMatch ? plainMatch[1] : 'fittracker_report.pdf');
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('✅ PDF скачан!');
+  } catch (e) {
+    notify('❌ ' + e.message, 3500);
+  }
+}
+
+function generatePDF(c, cid) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  // ── PALETTE ──
+  const BG      = [8, 8, 16];
+  const S2      = [20, 20, 31];
+  const S3      = [26, 26, 42];
+  const BORDER  = [42, 42, 64];
+  const ACCENT  = [226, 255, 77];
+  const ORANGE  = [255, 107, 53];
+  const TEAL    = [0, 212, 170];
+  const PINK    = [255, 77, 139];
+  const BLUE    = [77, 158, 255];
+  const PURPLE  = [187, 134, 252];
+  const WHITE   = [240, 240, 250];
+  const MUTED   = [107, 107, 138];
+  const SUCCESS = [77, 255, 180];
+  const DANGER  = [255, 77, 107];
+
+  const ms  = db.measures.filter(m => m.clientId === cid).sort((a,b) => a.date > b.date ? 1 : -1);
+  const wks = db.workouts.filter(w => w.clientId === cid).sort((a,b) => a.date > b.date ? 1 : -1);
+  const ns  = db.nutrition.filter(n => n.clientId === cid).sort((a,b) => a.date > b.date ? 1 : -1);
+  const first = ms[0], last = ms.at(-1);
+  const currW = last?.weight || c.sw;
+  const pct = c.sw !== c.gw ? Math.min(100, Math.max(0, Math.round(Math.abs(c.sw-currW)/Math.abs(c.sw-c.gw)*100))) : 0;
+
+  const W = 297, H = 210; // A4 landscape mm
+  const PAD = 10;
+
+  // ── helper: bg rect ──
+  const rect = (x, y, w, h, color) => {
+    doc.setFillColor(...color);
+    doc.rect(x, y, w, h, 'F');
+  };
+  const txt = (text, x, y, color, sz=9, bold=false, align='left') => {
+    doc.setFontSize(sz);
+    doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    doc.setTextColor(...color);
+    doc.text(String(text ?? ''), x, y, { align });
+  };
+  const line = (x1, y1, x2, y2, color, lw=0.2) => {
+    doc.setDrawColor(...color);
+    doc.setLineWidth(lw);
+    doc.line(x1, y1, x2, y2);
+  };
+  const deltaColor = (val, invert=false) => {
+    if (!val && val !== 0) return MUTED;
+    const v = parseFloat(val);
+    if (v === 0) return MUTED;
+    const good = invert ? v < 0 : v > 0;
+    return good ? SUCCESS : DANGER;
+  };
+  const deltaStr = (val) => {
+    if (!val && val !== 0) return '—';
+    const v = parseFloat(val);
+    return v > 0 ? `+${v}` : String(v);
+  };
+
+  // ══════════════════════════════════════════
+  // PAGE 1 — HEADER + СВОДКА + ЗАМЕРЫ
+  // ══════════════════════════════════════════
+  rect(0, 0, W, H, BG);
+
+  // Header banner
+  rect(0, 0, W, 28, [12, 12, 20]);
+  txt('FITTRACKER PRO', PAD, 11, ACCENT, 22, true);
+  txt('Персональный отчёт о прогрессе', PAD, 18, MUTED, 10);
+  txt(`${c.fname} ${c.lname}`, W - PAD, 11, ACCENT, 18, true, 'right');
+  txt(`${c.goal==='loss'?'📉 Похудение':c.goal==='gain'?'📈 Набор массы':'⚖️ Поддержание'}  ·  ${c.age} лет · ${c.gender} · ${c.height} см`, W - PAD, 18, ORANGE, 9, false, 'right');
+
+  // ── STAT CARDS row ──
+  const cards = [
+    { lbl: 'ВЕС СЕЙЧАС', val: `${currW} кг`, color: ACCENT },
+    { lbl: 'ПРОГРЕСС К ЦЕЛИ', val: `${pct}%`, color: TEAL },
+    { lbl: 'ИЗМЕНЕНИЕ ВЕСА', val: first && last ? deltaStr((currW - first.weight).toFixed(1)) + ' кг' : '—', color: currW < (first?.weight||currW) ? SUCCESS : ORANGE },
+    { lbl: 'ТАЛИЯ', val: last?.waist ? `${last.waist} см` : '—', color: PINK },
+    { lbl: 'БЁДРА', val: last?.hips ? `${last.hips} см` : '—', color: ORANGE },
+    { lbl: 'ТРЕНИРОВОК', val: wks.length, color: PURPLE },
+  ];
+  const cardW = (W - PAD*2 - 5*3) / 6;
+  cards.forEach((card, i) => {
+    const cx = PAD + i * (cardW + 3);
+    rect(cx, 31, cardW, 22, S2);
+    // bottom accent line
+    doc.setFillColor(...card.color);
+    doc.rect(cx, 51, cardW, 1.5, 'F');
+    txt(card.lbl, cx + cardW/2, 37, MUTED, 7, true, 'center');
+    txt(String(card.val), cx + cardW/2, 47, card.color, 14, true, 'center');
+  });
+
+  // Progress bar
+  const barY = 56, barH = 4;
+  rect(PAD, barY, W - PAD*2, barH, S3);
+  rect(PAD, barY, (W - PAD*2) * pct / 100, barH, TEAL);
+  txt(`Прогресс к цели: ${c.sw} кг → ${c.gw} кг (сейчас ${currW} кг)`, PAD, barY + barH + 4, MUTED, 8);
+  txt(`${pct}%`, W - PAD, barY + barH + 4, TEAL, 8, true, 'right');
+
+  // ── SECTION: ЗАМЕРЫ ──
+  let y = 68;
+  rect(PAD, y, W - PAD*2, 7, [13, 32, 48]);
+  txt('  📏  ЗАМЕРЫ ТЕЛА', PAD + 2, y + 5, BLUE, 10, true);
+  y += 9;
+
+  // Table header
+  const mCols = [
+    { lbl: 'ДАТА',    w: 20 },
+    { lbl: 'ВЕС кг',  w: 16 },
+    { lbl: '% ЖИР',   w: 14 },
+    { lbl: 'ГРУДЬ',   w: 16 },
+    { lbl: 'ТАЛИЯ',   w: 16 },
+    { lbl: 'БЁДРА',   w: 16 },
+    { lbl: 'ПЛ.П/Л',  w: 18 },
+    { lbl: 'БЕДРО П/Л',w:20 },
+    { lbl: 'ГОЛЕНЬ',  w: 14 },
+    { lbl: 'Δ ВЕС',   w: 14 },
+    { lbl: 'Δ ТАЛИЯ', w: 14 },
+    { lbl: 'Δ БЁДРА', w: 14 },
+    { lbl: '% ЦЕЛИ',  w: 16 },
+    { lbl: 'ЗАМЕТКИ', w: 35 },
+  ];
+  rect(PAD, y, W - PAD*2, 6, S3);
+  let cx = PAD + 1;
+  mCols.forEach(col => {
+    txt(col.lbl, cx, y + 4.5, MUTED, 7, true);
+    cx += col.w;
+  });
+  y += 7;
+
+  ms.forEach((m, i) => {
+    const prev = ms[i-1];
+    const rowBg = i % 2 === 0 ? [14, 30, 45] : [10, 22, 34];
+    rect(PAD, y, W - PAD*2, 6.5, rowBg);
+    const dw  = prev?.weight && m.weight ? +(m.weight - prev.weight).toFixed(1) : null;
+    const dwa = prev?.waist  && m.waist  ? +(m.waist  - prev.waist ).toFixed(1) : null;
+    const dh  = prev?.hips   && m.hips   ? +(m.hips   - prev.hips  ).toFixed(1) : null;
+    const pctV = c.sw !== c.gw && m.weight ? Math.min(100, Math.max(0, Math.round(Math.abs(c.sw-m.weight)/Math.abs(c.sw-c.gw)*100))) : 0;
+
+    const rowVals = [
+      { v: m.date,                 color: WHITE },
+      { v: m.weight,               color: ACCENT, bold: true },
+      { v: m.fat ? m.fat+'%' : '—', color: BLUE },
+      { v: m.chest || '—',         color: WHITE },
+      { v: m.waist || '—',         color: PINK },
+      { v: m.hips  || '—',         color: ORANGE },
+      { v: `${m.armR||'—'}/${m.armL||'—'}`, color: WHITE },
+      { v: `${m.thighR||'—'}/${m.thighL||'—'}`, color: WHITE },
+      { v: m.calf  || '—',         color: WHITE },
+      { v: dw !== null ? deltaStr(dw) : i===0?'Старт':'—', color: dw !== null ? deltaColor(dw, c.goal!=='gain') : MUTED },
+      { v: dwa !== null ? deltaStr(dwa) : '—', color: dwa !== null ? deltaColor(dwa, true) : MUTED },
+      { v: dh  !== null ? deltaStr(dh)  : '—', color: dh  !== null ? deltaColor(dh,  false) : MUTED },
+      { v: pctV + '%', color: TEAL },
+      { v: (m.notes||'').substring(0,20), color: MUTED },
+    ];
+    cx = PAD + 1;
+    rowVals.forEach((rv, ri) => {
+      txt(String(rv.v ?? '—'), cx, y + 4.5, rv.color, 7.5, rv.bold || false);
+      cx += mCols[ri].w;
+    });
+    line(PAD, y + 6.5, W - PAD, y + 6.5, BORDER, 0.1);
+    y += 6.5;
+  });
+
+  // ══════════════════════════════════════════
+  // PAGE 2 — ТРЕНИРОВКИ
+  // ══════════════════════════════════════════
+  doc.addPage();
+  rect(0, 0, W, H, BG);
+  rect(0, 0, W, 14, [12, 12, 20]);
+  txt(`FITTRACKER PRO  —  ${c.fname} ${c.lname}  —  Тренировочный журнал`, PAD, 9, ACCENT, 12, true);
+  txt(new Date().toLocaleDateString('ru'), W - PAD, 9, MUTED, 9, false, 'right');
+
+  y = 17;
+  rect(PAD, y, W - PAD*2, 7, [20, 10, 40]);
+  txt('  🏋️  ТРЕНИРОВОЧНЫЙ ЖУРНАЛ', PAD + 2, y + 5, PURPLE, 10, true);
+  y += 9;
+
+  const wCols = [
+    { lbl: 'ДАТА',     w: 20 },
+    { lbl: 'ТИП',      w: 20 },
+    { lbl: 'УПРАЖНЕНИЕ', w: 48 },
+    { lbl: 'МЫШЦЫ',   w: 28 },
+    { lbl: 'СЕТ.',    w: 12 },
+    { lbl: 'ПОВТ.',   w: 14 },
+    { lbl: 'ВЕС кг',  w: 16 },
+    { lbl: 'ПРЕД.кг', w: 16 },
+    { lbl: 'Δ',       w: 12 },
+    { lbl: 'МИН',     w: 12 },
+    { lbl: 'ПУЛЬС',   w: 14 },
+    { lbl: 'САМОЧУВ.', w: 20 },
+    { lbl: 'ЗАМЕТКИ', w: 45 },
+  ];
+  rect(PAD, y, W - PAD*2, 6, S3);
+  cx = PAD + 1;
+  wCols.forEach(col => { txt(col.lbl, cx, y + 4.5, MUTED, 7, true); cx += col.w; });
+  y += 7;
+
+  wks.forEach((w, wi) => {
+    w.exercises.forEach((e, ei) => {
+      if (y > H - 15) { doc.addPage(); rect(0,0,W,H,BG); y = PAD; }
+      const rowBg = wi % 2 === 0 ? [18, 10, 35] : [12, 6, 26];
+      rect(PAD, y, W - PAD*2, 6.5, rowBg);
+      const delta = e.prevWeight ? +(e.weight - e.prevWeight).toFixed(1) : null;
+      const rowVals = [
+        { v: ei===0 ? w.date : '',    color: WHITE },
+        { v: ei===0 ? w.type : '',    color: PURPLE },
+        { v: e.name,                  color: PURPLE, bold: true },
+        { v: e.muscle||'',            color: MUTED },
+        { v: e.sets||'',              color: WHITE },
+        { v: e.reps||'',              color: WHITE },
+        { v: e.weight||'',            color: ACCENT, bold: true },
+        { v: e.prevWeight||'',        color: MUTED },
+        { v: delta !== null ? deltaStr(delta) : '—', color: delta !== null ? deltaColor(delta, false) : MUTED },
+        { v: ei===0 ? (w.duration||'') : '', color: WHITE },
+        { v: ei===0 ? (w.hr||'') : '',       color: TEAL },
+        { v: ei===0 ? (w.feel||'').substring(0,8) : '', color: WHITE },
+        { v: ei===0 ? (w.notes||'').substring(0,30) : '', color: ORANGE },
+      ];
+      cx = PAD + 1;
+      rowVals.forEach((rv, ri) => {
+        txt(String(rv.v ?? ''), cx, y + 4.5, rv.color, 7.5, rv.bold||false);
+        cx += wCols[ri].w;
+      });
+      line(PAD, y + 6.5, W - PAD, y + 6.5, BORDER, 0.1);
+      y += 6.5;
+    });
+  });
+
+  // ══════════════════════════════════════════
+  // PAGE 3 — ПИТАНИЕ + СВОДКА
+  // ══════════════════════════════════════════
+  doc.addPage();
+  rect(0, 0, W, H, BG);
+  rect(0, 0, W, 14, [12, 12, 20]);
+  txt(`FITTRACKER PRO  —  ${c.fname} ${c.lname}  —  Питание и прогресс`, PAD, 9, ACCENT, 12, true);
+
+  // КБЖУ норма карточки
+  const lm2 = ms.at(-1);
+  const ww = lm2?.weight || c.sw;
+  const hh = parseFloat(c.height), aa = parseFloat(c.age), ak = parseFloat(c.activity);
+  let bmr2 = c.gender==='Ж' ? (10*ww+6.25*hh-5*aa-161)*ak : (10*ww+6.25*hh-5*aa+5)*ak;
+  const nKcal = Math.round(c.goal==='loss'?bmr2-500:c.goal==='gain'?bmr2+300:bmr2);
+  const nProt = Math.round(ww*(c.goal==='loss'?2.2:2.0));
+  const nFat  = Math.round(ww);
+  const nCarb = Math.max(0,Math.round((nKcal-nProt*4-nFat*9)/4));
+
+  y = 17;
+  const nutCards = [
+    { lbl: 'НОРМА КАЛОРИЙ', val: nKcal + ' ккал', color: ACCENT },
+    { lbl: 'БЕЛКИ',         val: nProt + ' г',    color: TEAL },
+    { lbl: 'ЖИРЫ',          val: nFat  + ' г',    color: ORANGE },
+    { lbl: 'УГЛЕВОДЫ',      val: nCarb + ' г',    color: PINK },
+    { lbl: 'ВОДА (мин.)',   val: '2000 мл',        color: BLUE },
+  ];
+  const ncW = (W - PAD*2 - 4*3) / 5;
+  nutCards.forEach((card, i) => {
+    const cx2 = PAD + i*(ncW+3);
+    rect(cx2, y, ncW, 18, S2);
+    doc.setFillColor(...card.color);
+    doc.rect(cx2, y+16.5, ncW, 1.2, 'F');
+    txt(card.lbl, cx2+ncW/2, y+6, MUTED, 7, true, 'center');
+    txt(String(card.val), cx2+ncW/2, y+13, card.color, 13, true, 'center');
+  });
+  y += 22;
+
+  // Nutrition table
+  rect(PAD, y, W - PAD*2, 7, [10, 26, 16]);
+  txt('  🥗  ДНЕВНИК ПИТАНИЯ И КОРРЕКЦИИ', PAD + 2, y + 5, TEAL, 10, true);
+  y += 9;
+
+  const nCols = [
+    { lbl: 'ДАТА',      w: 20 },
+    { lbl: 'ККАЛ ФАКТ', w: 22 },
+    { lbl: 'НОРМА',     w: 18 },
+    { lbl: 'ОТКЛ.',     w: 16 },
+    { lbl: 'БЕЛКИ',     w: 14 },
+    { lbl: 'ЖИРЫ',      w: 14 },
+    { lbl: 'УГЛЕВОДЫ',  w: 16 },
+    { lbl: 'ВОДА',      w: 14 },
+    { lbl: 'КОРРЕКЦИЯ ТРЕНЕРА',  w: 60 },
+    { lbl: 'ПРИЧИНА',   w: 50 },
+  ];
+  rect(PAD, y, W - PAD*2, 6, S3);
+  cx = PAD + 1;
+  nCols.forEach(col => { txt(col.lbl, cx, y + 4.5, MUTED, 7, true); cx += col.w; });
+  y += 7;
+
+  ns.forEach((n, i) => {
+    if (y > H - 55) return;
+    const rowBg = i % 2 === 0 ? [10, 24, 15] : [7, 18, 10];
+    rect(PAD, y, W - PAD*2, 6.5, rowBg);
+    const delta = n.calFact && n.calNorm ? n.calFact - n.calNorm : null;
+    const rowVals = [
+      { v: n.date,          color: WHITE },
+      { v: n.calFact||'—',  color: ACCENT, bold: true },
+      { v: n.calNorm||'—',  color: TEAL },
+      { v: delta !== null ? deltaStr(delta) : '—', color: delta !== null ? deltaColor(delta, true) : MUTED },
+      { v: n.prot||'—',     color: TEAL },
+      { v: n.fat||'—',      color: ORANGE },
+      { v: n.carb||'—',     color: PINK },
+      { v: n.water||'—',    color: BLUE },
+      { v: (n.correction||'—').substring(0,35), color: ACCENT },
+      { v: (n.reason||'—').substring(0,30),     color: ORANGE },
+    ];
+    cx = PAD + 1;
+    rowVals.forEach((rv, ri) => {
+      txt(String(rv.v ?? ''), cx, y + 4.5, rv.color, 7.5, rv.bold||false);
+      cx += nCols[ri].w;
+    });
+    line(PAD, y + 6.5, W - PAD, y + 6.5, BORDER, 0.1);
+    y += 6.5;
+  });
+
+  // ── СВОДКА сравнения ──
+  y += 6;
+  if (y < H - 55 && ms.length >= 2) {
+    rect(PAD, y, W - PAD*2, 7, [20, 20, 10]);
+    txt('  📊  СРАВНЕНИЕ: НАЧАЛО → СЕЙЧАС', PAD + 2, y + 5, ACCENT, 10, true);
+    y += 9;
+
+    const compareRows = [
+      { lbl: 'Вес (кг)',    a: first?.weight, b: currW,       inv: c.goal!=='gain' },
+      { lbl: 'Талия (см)',  a: first?.waist,  b: last?.waist, inv: true },
+      { lbl: 'Бёдра (см)',  a: first?.hips,   b: last?.hips,  inv: false },
+      { lbl: 'Грудь (см)',  a: first?.chest,  b: last?.chest, inv: false },
+      { lbl: '% Жира',      a: first?.fat,    b: last?.fat,   inv: true },
+    ].filter(r => r.a && r.b);
+
+    const colW2 = (W - PAD*2) / compareRows.length;
+    compareRows.forEach((row, i) => {
+      const cx2 = PAD + i * colW2;
+      rect(cx2 + 1, y, colW2 - 2, 22, S2);
+      const d = row.b - row.a;
+      const good = row.inv ? d < 0 : d > 0;
+      const dColor = d === 0 ? MUTED : good ? SUCCESS : DANGER;
+      txt(row.lbl, cx2 + colW2/2, y + 5, MUTED, 8, true, 'center');
+      txt(`${row.a}`, cx2 + colW2/2 - 18, y + 13, MUTED, 11, false, 'center');
+      txt('→', cx2 + colW2/2, y + 13, MUTED, 10, false, 'center');
+      txt(`${row.b}`, cx2 + colW2/2 + 18, y + 13, ACCENT, 13, true, 'center');
+      txt(`${d > 0 ? '+' : ''}${d.toFixed(1)}`, cx2 + colW2/2, y + 20, dColor, 10, true, 'center');
+    });
+  }
+
+  // ── FOOTER on all pages ──
+  const pageCount = doc.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    rect(0, H - 7, W, 7, [10, 10, 18]);
+    txt(`FitTracker PRO  ·  ${c.fname} ${c.lname}  ·  Отчёт сгенерирован ${new Date().toLocaleDateString('ru')}`, PAD, H - 2.5, MUTED, 7);
+    txt(`Стр. ${p} / ${pageCount}`, W - PAD, H - 2.5, MUTED, 7, false, 'right');
+  }
+
+  const fname = `FitTracker_${c.fname}_${c.lname}_${new Date().toISOString().split('T')[0]}.pdf`;
+  doc.save(fname);
+  notify(`✅ Скачан: ${fname}`);
+}
+
+
+function loadDemo() {
+  return;
+}
+
+// ── Excel с сервера ──
+async function exportServerExcel() {
+  if (!selectedClient) { notify('⚠️ Выберите клиента вверху'); return; }
+  const c = db.clients.find(x => x.id === selectedClient);
+  notify('⏳ Генерирую Excel...');
+  try {
+    const r = await fetch(`/api/export/excel/${selectedClient}`, { credentials:'include' });
+    if (!r.ok) throw new Error('Ошибка сервера');
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fittracker_pro_final.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('✅ Excel скачан!');
+  } catch(e) { notify('❌ ' + e.message); }
+}
+
+// ── Автопроверка сессии при загрузке страницы ──
+(async function initApp() {
+  try {
+    const me = await api('GET', '/api/me');
+    currentUser = { name: me.name, isAdmin: me.is_superadmin, expiry: me.paid_until || '2099-12-31' };
+    const data = await api('GET', '/api/data');
+    db = normalizeDb(data);
+    localStorage.setItem(DATA_KEY, JSON.stringify(db));
+    enterApp();
+  } catch(e) {
+    // Не авторизован — показываем экран входа
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+})();
+</script>
+</body>
+</html>

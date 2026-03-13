@@ -1,0 +1,527 @@
+import express from 'express';
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import { fileURLToPath } from 'url';
+import ExcelJS from 'exceljs';
+import nodemailer from 'nodemailer';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+app.use(express.json());
+
+// Email transporter (используем Gmail SMTP)
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER || '89015343425ra@gmail.com',
+    pass: process.env.EMAIL_PASS || '' // заполнить App Password
+  }
+});
+
+const USERS_FILE = path.join(__dirname, 'users.json');
+const DATA_FILE = path.join(__dirname, 'data.json');
+
+// Инициализация файлов
+if (!fs.existsSync(USERS_FILE)) {
+  fs.writeFileSync(USERS_FILE, JSON.stringify({
+    users: [
+      {
+        id: 1,
+        login: 'admin',
+        password_hash: hashPassword('admin2026'),
+        name: 'Администратор',
+        is_superadmin: true,
+        paid_until: '2099-12-31',
+        active: true
+      }
+    ]
+  }, null, 2));
+}
+
+if (!fs.existsSync(DATA_FILE)) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify({
+    clients: {},
+    logs: [],
+    measurements: [],
+    nutrition: [],
+    notes: []
+  }, null, 2));
+}
+
+function hashPassword(password) {
+  return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+function readUsers() {
+  return JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
+}
+
+function writeUsers(data) {
+  fs.writeFileSync(USERS_FILE, JSON.stringify(data, null, 2));
+}
+
+function readData() {
+  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+}
+
+function writeData(data) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+}
+
+// CORS
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
+
+// POST /api/login
+app.post('/api/login', (req, res) => {
+  const { login, password } = req.body;
+  if (!login || !password) {
+    return res.status(400).json({ error: 'Логин и пароль обязательны' });
+  }
+
+  const users = readUsers();
+  const user = users.users.find(u => u.login === login);
+
+  if (!user) {
+    return res.status(401).json({ error: 'Неверный логин или пароль' });
+  }
+
+  if (!user.active) {
+    return res.status(403).json({ error: 'Доступ отключён. Обратитесь к администратору.' });
+  }
+
+  const hash = hashPassword(password);
+  if (user.password_hash !== hash) {
+    return res.status(401).json({ error: 'Неверный логин или пароль' });
+  }
+
+  const today = new Date().toISOString().split('T')[0];
+  if (user.paid_until < today) {
+    return res.status(403).json({ error: 'Подписка истекла. Продлите доступ.' });
+  }
+
+  res.json({
+    name: user.name,
+    is_superadmin: user.is_superadmin || false,
+    paid_until: user.paid_until
+  });
+});
+
+// GET /api/data
+app.get('/api/data', (req, res) => {
+  const data = readData();
+  
+  // Преобразуем clients из объекта в массив для фронтенда
+  if (data.clients && !Array.isArray(data.clients)) {
+    data.clients = Object.values(data.clients);
+  }
+  
+  res.json(data);
+});
+
+// POST /api/data
+app.post('/api/data', (req, res) => {
+  writeData(req.body);
+  res.json({ ok: true });
+});
+
+// POST /api/data/sync (автосохранение из интерфейса)
+app.post('/api/data/sync', (req, res) => {
+  try {
+    const incoming = req.body;
+    
+    // Приводим clients из массива в объект если нужно
+    if (Array.isArray(incoming.clients)) {
+      const clientsObj = {};
+      incoming.clients.forEach(c => {
+        clientsObj[c.id] = c;
+      });
+      incoming.clients = clientsObj;
+    }
+    
+    writeData(incoming);
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('Sync error:', e);
+    res.status(500).json({ error: 'Ошибка синхронизации' });
+  }
+});
+
+// POST /api/admin/users (список пользователей)
+app.post('/api/admin/users', (req, res) => {
+  const users = readUsers();
+  res.json(users.users.map(u => ({
+    id: u.id,
+    login: u.login,
+    name: u.name,
+    is_superadmin: u.is_superadmin,
+    paid_until: u.paid_until,
+    active: u.active
+  })));
+});
+
+// POST /api/admin/change-password
+app.post('/api/admin/change-password', (req, res) => {
+  const { user_id, new_password } = req.body;
+  if (!user_id || !new_password) {
+    return res.status(400).json({ error: 'user_id и new_password обязательны' });
+  }
+
+  const users = readUsers();
+  const user = users.users.find(u => u.id === user_id);
+  if (!user) {
+    return res.status(404).json({ error: 'Пользователь не найден' });
+  }
+
+  user.password_hash = hashPassword(new_password);
+  writeUsers(users);
+  res.json({ ok: true, message: `Пароль для ${user.login} изменён` });
+});
+
+// POST /api/admin/toggle-user
+app.post('/api/admin/toggle-user', (req, res) => {
+  const { user_id } = req.body;
+  if (!user_id) {
+    return res.status(400).json({ error: 'user_id обязателен' });
+  }
+
+  const users = readUsers();
+  const user = users.users.find(u => u.id === user_id);
+  if (!user) {
+    return res.status(404).json({ error: 'Пользователь не найден' });
+  }
+
+  user.active = !user.active;
+  writeUsers(users);
+  res.json({ ok: true, active: user.active, message: `${user.login} ${user.active ? 'включён' : 'отключён'}` });
+});
+
+// POST /api/admin/create-user
+app.post('/api/admin/create-user', (req, res) => {
+  const { login, password, name, paid_until } = req.body;
+  if (!login || !password || !name) {
+    return res.status(400).json({ error: 'login, password, name обязательны' });
+  }
+
+  const users = readUsers();
+  if (users.users.find(u => u.login === login)) {
+    return res.status(400).json({ error: 'Логин уже занят' });
+  }
+
+  const newUser = {
+    id: Math.max(...users.users.map(u => u.id)) + 1,
+    login,
+    password_hash: hashPassword(password),
+    name,
+    is_superadmin: false,
+    paid_until: paid_until || '2026-12-31',
+    active: true
+  };
+
+  users.users.push(newUser);
+  writeUsers(users);
+  res.json({ ok: true, user: { id: newUser.id, login: newUser.login, name: newUser.name } });
+});
+
+// GET /api/export/excel/:clientId
+app.get('/api/export/excel/:clientId', async (req, res) => {
+  try {
+    const clientId = req.params.clientId; // оставляем как строку (key в объекте)
+    const data = readData();
+    
+    // clients — это объект с ключами-ID
+    const clientsArray = Object.values(data.clients || {});
+    const client = clientsArray.find(c => String(c.id) === String(clientId)) || data.clients[clientId];
+    
+    if (!client) {
+      return res.status(404).json({ error: 'Клиент не найден. Создайте клиента в интерфейсе.' });
+    }
+
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('FitTracker');
+
+    // Заголовок
+    sheet.mergeCells('A1:H1');
+    const titleRow = sheet.getCell('A1');
+    titleRow.value = `FitTracker PRO — ${client.fname} ${client.lname}`;
+    titleRow.font = { size: 16, bold: true };
+    titleRow.alignment = { horizontal: 'center', vertical: 'middle' };
+    titleRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2FF4D' } };
+    sheet.getRow(1).height = 30;
+
+    // Профиль клиента
+    sheet.addRow([]);
+    sheet.addRow(['ПРОФИЛЬ КЛИЕНТА']);
+    sheet.getCell('A3').font = { bold: true, size: 12 };
+    sheet.addRow(['Имя', `${client.fname} ${client.lname}`]);
+    sheet.addRow(['Возраст', client.age || '—']);
+    sheet.addRow(['Рост', client.height ? `${client.height} см` : '—']);
+    sheet.addRow(['Цель', client.goal || '—']);
+    sheet.addRow([]);
+
+    // Замеры
+    const measurements = data.measurements?.filter(m => String(m.clientId) === String(clientId)) || [];
+    if (measurements.length > 0) {
+      sheet.addRow(['ЗАМЕРЫ']);
+      sheet.getCell(`A${sheet.rowCount}`).font = { bold: true, size: 12 };
+      sheet.addRow(['Дата', 'Вес (кг)', '% жира', 'Талия (см)', 'Бёдра (см)', 'Грудь (см)', 'Бицепс', 'Пресс']);
+      measurements.forEach(m => {
+        sheet.addRow([
+          m.date,
+          m.weight || '—',
+          m.fat || '—',
+          m.waist || '—',
+          m.hips || '—',
+          m.chest || '—',
+          m.biceps || '—',
+          m.abs || '—'
+        ]);
+      });
+      sheet.addRow([]);
+    }
+
+    // Тренировки
+    const workouts = data.logs?.filter(l => String(l.clientId) === String(clientId)) || [];
+    if (workouts.length > 0) {
+      sheet.addRow(['ТРЕНИРОВКИ']);
+      sheet.getCell(`A${sheet.rowCount}`).font = { bold: true, size: 12 };
+      sheet.addRow(['Дата', 'Упражнение', 'Подходы', 'Повторы', 'Вес (кг)', 'Пульс', 'Комментарий']);
+      workouts.forEach(w => {
+        sheet.addRow([
+          w.date,
+          w.exercise || '—',
+          w.sets || '—',
+          w.reps || '—',
+          w.weight || '—',
+          w.pulse || '—',
+          w.comment || '—'
+        ]);
+      });
+      sheet.addRow([]);
+    }
+
+    // Питание
+    const nutrition = data.nutrition?.filter(n => String(n.clientId) === String(clientId)) || [];
+    if (nutrition.length > 0) {
+      sheet.addRow(['ПИТАНИЕ']);
+      sheet.getCell(`A${sheet.rowCount}`).font = { bold: true, size: 12 };
+      sheet.addRow(['Дата', 'Калории', 'Белки (г)', 'Жиры (г)', 'Углеводы (г)', 'Вода (мл)']);
+      nutrition.forEach(n => {
+        sheet.addRow([
+          n.date,
+          n.kcal || '—',
+          n.protein || '—',
+          n.fat || '—',
+          n.carb || '—',
+          n.water || '—'
+        ]);
+      });
+    }
+
+    // Ширина колонок
+    sheet.columns.forEach((col, i) => {
+      col.width = i === 0 ? 15 : 12;
+    });
+
+    // Генерация файла
+    const buffer = await workbook.xlsx.writeBuffer();
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="FitTracker_${client.fname}_${client.lname}.xlsx"`);
+    res.send(buffer);
+  } catch (e) {
+    console.error('Excel export error:', e);
+    res.status(500).json({ error: 'Ошибка генерации Excel' });
+  }
+});
+
+// POST /api/export/email/:clientId (отправка Excel на почту)
+app.post('/api/export/email/:clientId', async (req, res) => {
+  try {
+    const clientId = req.params.clientId;
+    const { email } = req.body;
+    
+    // По умолчанию отправляем на почту тренера
+    const targetEmail = email || '89015343425ra@gmail.com';
+    
+    const data = readData();
+    const clientsArray = Object.values(data.clients || {});
+    const client = clientsArray.find(c => String(c.id) === String(clientId)) || data.clients[clientId];
+    
+    if (!client) {
+      return res.status(404).json({ error: 'Клиент не найден. Создайте клиента в интерфейсе.' });
+    }
+
+    // Генерация Excel
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('FitTracker');
+    
+    sheet.mergeCells('A1:H1');
+    const titleRow = sheet.getCell('A1');
+    titleRow.value = `FitTracker PRO — ${client.fname} ${client.lname}`;
+    titleRow.font = { size: 16, bold: true };
+    titleRow.alignment = { horizontal: 'center', vertical: 'middle' };
+    titleRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2FF4D' } };
+    sheet.getRow(1).height = 30;
+
+    sheet.addRow([]);
+    sheet.addRow(['ПРОФИЛЬ КЛИЕНТА']);
+    sheet.getCell('A3').font = { bold: true, size: 12 };
+    sheet.addRow(['Имя', `${client.fname} ${client.lname}`]);
+    sheet.addRow(['Возраст', client.age || '—']);
+    sheet.addRow(['Рост', client.height ? `${client.height} см` : '—']);
+    sheet.addRow(['Цель', client.goal || '—']);
+    sheet.addRow([]);
+
+    const measurements = data.measurements?.filter(m => String(m.clientId) === String(clientId)) || [];
+    if (measurements.length > 0) {
+      sheet.addRow(['ЗАМЕРЫ']);
+      sheet.getCell(`A${sheet.rowCount}`).font = { bold: true, size: 12 };
+      sheet.addRow(['Дата', 'Вес (кг)', '% жира', 'Талия (см)', 'Бёдра (см)', 'Грудь (см)']);
+      measurements.forEach(m => {
+        sheet.addRow([m.date, m.weight || '—', m.fat || '—', m.waist || '—', m.hips || '—', m.chest || '—']);
+      });
+      sheet.addRow([]);
+    }
+
+    const workouts = data.logs?.filter(l => String(l.clientId) === String(clientId)) || [];
+    if (workouts.length > 0) {
+      sheet.addRow(['ТРЕНИРОВКИ']);
+      sheet.getCell(`A${sheet.rowCount}`).font = { bold: true, size: 12 };
+      sheet.addRow(['Дата', 'Упражнение', 'Подходы', 'Повторы', 'Вес (кг)']);
+      workouts.forEach(w => {
+        sheet.addRow([w.date, w.exercise || '—', w.sets || '—', w.reps || '—', w.weight || '—']);
+      });
+    }
+
+    sheet.columns.forEach((col, i) => { col.width = i === 0 ? 15 : 12; });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const filename = `FitTracker_${client.fname}_${client.lname}.xlsx`;
+
+    // Отправка на email
+    await transporter.sendMail({
+      from: '89015343425ra@gmail.com',
+      to: targetEmail,
+      subject: `📊 FitTracker PRO — ${client.fname} ${client.lname}`,
+      text: `Отчёт по клиенту: ${client.fname} ${client.lname}\n\nФайл во вложении.`,
+      attachments: [
+        {
+          filename: filename,
+          content: buffer
+        }
+      ]
+    });
+
+    res.json({ ok: true, message: `Excel отправлен на ${targetEmail}` });
+  } catch (e) {
+    console.error('Email send error:', e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// POST /api/export/send/:clientId (отправка Excel клиенту в Telegram)
+app.post('/api/export/send/:clientId', async (req, res) => {
+  try {
+    const clientId = req.params.clientId;
+    const { telegram_id } = req.body; // ID чата клиента в Telegram
+    
+    if (!telegram_id) {
+      return res.status(400).json({ error: 'Укажите Telegram ID клиента' });
+    }
+    
+    const data = readData();
+    const clientsArray = Object.values(data.clients || {});
+    const client = clientsArray.find(c => String(c.id) === String(clientId)) || data.clients[clientId];
+    
+    if (!client) {
+      return res.status(404).json({ error: 'Клиент не найден' });
+    }
+
+    // Генерация Excel (тот же код что в /api/export/excel)
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('FitTracker');
+    
+    sheet.mergeCells('A1:H1');
+    const titleRow = sheet.getCell('A1');
+    titleRow.value = `FitTracker PRO — ${client.fname} ${client.lname}`;
+    titleRow.font = { size: 16, bold: true };
+    titleRow.alignment = { horizontal: 'center', vertical: 'middle' };
+    titleRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2FF4D' } };
+    sheet.getRow(1).height = 30;
+
+    sheet.addRow([]);
+    sheet.addRow(['ПРОФИЛЬ КЛИЕНТА']);
+    sheet.getCell('A3').font = { bold: true, size: 12 };
+    sheet.addRow(['Имя', `${client.fname} ${client.lname}`]);
+    sheet.addRow(['Возраст', client.age || '—']);
+    sheet.addRow(['Рост', client.height ? `${client.height} см` : '—']);
+    sheet.addRow(['Цель', client.goal || '—']);
+    sheet.addRow([]);
+
+    const measurements = data.measurements?.filter(m => String(m.clientId) === String(clientId)) || [];
+    if (measurements.length > 0) {
+      sheet.addRow(['ЗАМЕРЫ']);
+      sheet.getCell(`A${sheet.rowCount}`).font = { bold: true, size: 12 };
+      sheet.addRow(['Дата', 'Вес (кг)', '% жира', 'Талия (см)', 'Бёдра (см)', 'Грудь (см)']);
+      measurements.forEach(m => {
+        sheet.addRow([m.date, m.weight || '—', m.fat || '—', m.waist || '—', m.hips || '—', m.chest || '—']);
+      });
+      sheet.addRow([]);
+    }
+
+    const workouts = data.logs?.filter(l => String(l.clientId) === String(clientId)) || [];
+    if (workouts.length > 0) {
+      sheet.addRow(['ТРЕНИРОВКИ']);
+      sheet.getCell(`A${sheet.rowCount}`).font = { bold: true, size: 12 };
+      sheet.addRow(['Дата', 'Упражнение', 'Подходы', 'Повторы', 'Вес (кг)']);
+      workouts.forEach(w => {
+        sheet.addRow([w.date, w.exercise || '—', w.sets || '—', w.reps || '—', w.weight || '—']);
+      });
+    }
+
+    sheet.columns.forEach((col, i) => { col.width = i === 0 ? 15 : 12; });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const filename = `FitTracker_${client.fname}_${client.lname}.xlsx`;
+    
+    // Сохраняем временный файл
+    const tempPath = path.join(__dirname, filename);
+    fs.writeFileSync(tempPath, buffer);
+
+    // Отправка через Telegram Bot API
+    const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ';
+    const FormData = (await import('form-data')).default;
+    const form = new FormData();
+    form.append('chat_id', telegram_id);
+    form.append('document', fs.createReadStream(tempPath));
+    form.append('caption', `📊 Ваш отчёт FitTracker PRO`);
+
+    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+      method: 'POST',
+      body: form
+    });
+
+    const result = await response.json();
+    
+    // Удаляем временный файл
+    fs.unlinkSync(tempPath);
+
+    if (!result.ok) {
+      throw new Error(result.description || 'Ошибка отправки в Telegram');
+    }
+
+    res.json({ ok: true, message: 'Excel отправлен клиенту' });
+  } catch (e) {
+    console.error('Send Excel error:', e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+const PORT = process.env.PORT || 3211;
+app.listen(PORT, () => console.log(`FitTracker API running on :${PORT}`));

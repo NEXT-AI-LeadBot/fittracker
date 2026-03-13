@@ -1,0 +1,17 @@
+[Unit]
+Description=RA AI Trainer Bot (FitTracker Telegram, AI Runtime)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/.openclaw/workspace/projects/автоматизация-для-сергея/bot_ai
+ExecStartPre=/root/.openclaw/workspace/projects/автоматизация-для-сергея/bot_ai/preflight.sh
+ExecStart=/root/.openclaw/workspace/projects/автоматизация-для-сергея/bot_ai/start.sh
+Restart=always
+RestartSec=10
+StandardOutput=append:/root/.openclaw/workspace/projects/автоматизация-для-сергея/bot_ai/bot_ai.log
+StandardError=append:/root/.openclaw/workspace/projects/автоматизация-для-сергея/bot_ai/bot_ai.log
+
+[Install]
+WantedBy=multi-user.target

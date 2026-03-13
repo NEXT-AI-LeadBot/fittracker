@@ -1,0 +1,184 @@
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+Excel export error: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["Content-Disposition"]
+    at ServerResponse.setHeader (node:_http_outgoing:703:3)
+    at file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:335:9 {
+  code: 'ERR_INVALID_CHAR'
+}
+Excel export error: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["Content-Disposition"]
+    at ServerResponse.setHeader (node:_http_outgoing:703:3)
+    at file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:335:9 {
+  code: 'ERR_INVALID_CHAR'
+}
+FitTracker API running on :3211
+Excel export error: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["Content-Disposition"]
+    at ServerResponse.setHeader (node:_http_outgoing:703:3)
+    at file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:335:9 {
+  code: 'ERR_INVALID_CHAR'
+}
+Excel export error: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["Content-Disposition"]
+    at ServerResponse.setHeader (node:_http_outgoing:703:3)
+    at file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:335:9 {
+  code: 'ERR_INVALID_CHAR'
+}
+Excel export error: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["Content-Disposition"]
+    at ServerResponse.setHeader (node:_http_outgoing:703:3)
+    at file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:335:9 {
+  code: 'ERR_INVALID_CHAR'
+}
+FitTracker API running on :3211
+FitTracker API running on :3211
+Email send error: Error: Invalid login: 535-5.7.8 Username and Password not accepted. For more information, go to
+535 5.7.8  https://support.google.com/mail/?p=BadCredentials 4fb4d7f45d1cf-66282c1ec78sm146107a12.26 - gsmtp
+    at SMTPConnection._formatError (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/nodemailer/lib/smtp-connection/index.js:912:19)
+    at SMTPConnection._actionAUTHComplete (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/nodemailer/lib/smtp-connection/index.js:1722:34)
+    at SMTPConnection.<anonymous> (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/nodemailer/lib/smtp-connection/index.js:651:26)
+    at SMTPConnection._processResponse (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/nodemailer/lib/smtp-connection/index.js:1098:20)
+    at SMTPConnection._onData (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/nodemailer/lib/smtp-connection/index.js:872:14)
+    at SMTPConnection._onSocketData (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/nodemailer/lib/smtp-connection/index.js:196:44)
+    at TLSSocket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
+    at TLSWrap.onStreamRead (node:internal/stream_base_commons:189:23) {
+  code: 'EAUTH',
+  response: '535-5.7.8 Username and Password not accepted. For more information, go to\n' +
+    '535 5.7.8  https://support.google.com/mail/?p=BadCredentials 4fb4d7f45d1cf-66282c1ec78sm146107a12.26 - gsmtp',
+  responseCode: 535,
+  command: 'AUTH PLAIN'
+}
+file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:383
+      const mHeaders = ['Дата','Вес
+                               ^^^^
+
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    at #translate (node:internal/modules/esm/loader:546:20)
+    at afterLoad (node:internal/modules/esm/loader:596:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    at #createModuleJob (node:internal/modules/esm/loader:624:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+
+Node.js v22.22.0
+file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:383
+      const mHeaders = ['Дата','Вес
+                               ^^^^
+
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    at #translate (node:internal/modules/esm/loader:546:20)
+    at afterLoad (node:internal/modules/esm/loader:596:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    at #createModuleJob (node:internal/modules/esm/loader:624:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+
+Node.js v22.22.0
+file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:383
+      const mHeaders = ['Дата','Вес
+                               ^^^^
+
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    at #translate (node:internal/modules/esm/loader:546:20)
+    at afterLoad (node:internal/modules/esm/loader:596:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    at #createModuleJob (node:internal/modules/esm/loader:624:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+
+Node.js v22.22.0
+file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:383
+      const mHeaders = ['Дата','Вес
+                               ^^^^
+
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    at #translate (node:internal/modules/esm/loader:546:20)
+    at afterLoad (node:internal/modules/esm/loader:596:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    at #createModuleJob (node:internal/modules/esm/loader:624:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+
+Node.js v22.22.0
+file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:383
+      const mHeaders = ['Дата','Вес
+                               ^^^^
+
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    at #translate (node:internal/modules/esm/loader:546:20)
+    at afterLoad (node:internal/modules/esm/loader:596:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    at #createModuleJob (node:internal/modules/esm/loader:624:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+
+Node.js v22.22.0
+file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:383
+      const mHeaders = ['Дата','Вес
+                               ^^^^
+
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+    at #translate (node:internal/modules/esm/loader:546:20)
+    at afterLoad (node:internal/modules/esm/loader:596:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+    at #createModuleJob (node:internal/modules/esm/loader:624:36)
+    at #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+
+Node.js v22.22.0
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211
+PDF export error: TypeError [ERR_INVALID_CHAR]: Invalid character in header content ["Content-Disposition"]
+    at ServerResponse.setHeader (node:_http_outgoing:703:3)
+    at file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:484:9
+    at Layer.handle [as handle_request] (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/layer.js:95:5)
+    at next (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/route.js:149:13)
+    at requireAuth (file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:158:3)
+    at Layer.handle [as handle_request] (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/layer.js:95:5)
+    at next (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/layer.js:95:5)
+    at /root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/index.js:284:15
+    at param (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/index.js:365:14)
+    at param (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/index.js:376:14)
+    at Function.process_params (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/index.js:421:3)
+    at next (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/index.js:280:10)
+    at file:///root/.openclaw/workspace/projects/%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-%D0%B4%D0%BB%D1%8F-%D1%81%D0%B5%D1%80%D0%B3%D0%B5%D1%8F/backend/server.js:175:3
+    at Layer.handle [as handle_request] (/root/.openclaw/workspace/projects/автоматизация-для-сергея/backend/node_modules/express/lib/router/layer.js:95:5) {
+  code: 'ERR_INVALID_CHAR'
+}
+FitTracker API running on :3211
+FitTracker API running on :3211
+FitTracker API running on :3211

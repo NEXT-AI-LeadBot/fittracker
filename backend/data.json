@@ -1,0 +1,746 @@
+{
+  "clients": {
+    "1001": {
+      "id": "1001",
+      "fname": "Анна",
+      "lname": "Смирнова",
+      "age": "29",
+      "gender": "Ж",
+      "height": "165",
+      "sw": 72,
+      "gw": 60,
+      "goal": "loss",
+      "activity": "1.55",
+      "phone": "+7 999 111 22 33",
+      "startDate": "2024-01-15",
+      "notes": "Нет ограничений"
+    },
+    "1002": {
+      "id": "1002",
+      "fname": "Дмитрий",
+      "lname": "Козлов",
+      "age": "35",
+      "gender": "М",
+      "height": "178",
+      "sw": 76,
+      "gw": 86,
+      "goal": "gain",
+      "activity": "1.725",
+      "phone": "",
+      "startDate": "2024-02-01",
+      "notes": "Правое колено"
+    },
+    "1772960171572": {
+      "id": "1772960171572",
+      "fname": "Наталья",
+      "lname": "Рахматулина",
+      "age": "",
+      "gender": "Ж",
+      "height": "",
+      "sw": 0,
+      "gw": 0,
+      "goal": "loss",
+      "activity": "1.55",
+      "phone": "",
+      "startDate": "",
+      "notes": ""
+    },
+    "1773062005137": {
+      "id": "1773062005137",
+      "fname": "Natalya",
+      "lname": "Rakhmatulina Natalya Ravilevna",
+      "age": "55",
+      "gender": "Ж",
+      "height": "165",
+      "sw": 68,
+      "gw": 60,
+      "goal": "loss",
+      "activity": "1.55",
+      "phone": "+79017757662",
+      "startDate": "2026-03-01",
+      "notes": "грыжа"
+    },
+    "1773153565191": {
+      "id": "1773153565191",
+      "fname": "Силина",
+      "lname": "Светлана",
+      "age": "",
+      "gender": "Ж",
+      "height": "",
+      "sw": 0,
+      "gw": 0,
+      "goal": "loss",
+      "activity": "1.55",
+      "phone": "",
+      "startDate": "",
+      "notes": ""
+    }
+  },
+  "logs": [
+    {
+      "id": "w1",
+      "clientId": "1001",
+      "date": "2024-01-15",
+      "type": "Силовая",
+      "duration": "60",
+      "hr": "128",
+      "feel": "4⭐",
+      "notes": "Первая",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 4,
+          "reps": "10",
+          "weight": 30,
+          "prevWeight": null
+        },
+        {
+          "name": "Приседания",
+          "muscle": "Ноги",
+          "sets": 4,
+          "reps": "12",
+          "weight": 40,
+          "prevWeight": null
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "clientId": "1001",
+      "date": "2024-02-15",
+      "type": "Силовая",
+      "duration": "60",
+      "hr": "130",
+      "feel": "5⭐",
+      "notes": "Прогресс!",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 4,
+          "reps": "10",
+          "weight": 35,
+          "prevWeight": 30
+        },
+        {
+          "name": "Приседания",
+          "muscle": "Ноги",
+          "sets": 4,
+          "reps": "12",
+          "weight": 47.5,
+          "prevWeight": 40
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "clientId": "1001",
+      "date": "2024-03-15",
+      "type": "Силовая",
+      "duration": "55",
+      "hr": "126",
+      "feel": "5⭐",
+      "notes": "Рекорд!",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 4,
+          "reps": "10",
+          "weight": 40,
+          "prevWeight": 35
+        },
+        {
+          "name": "Приседания",
+          "muscle": "Ноги",
+          "sets": 4,
+          "reps": "12",
+          "weight": 52.5,
+          "prevWeight": 47.5
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "clientId": "1002",
+      "date": "2024-02-01",
+      "type": "Силовая",
+      "duration": "75",
+      "hr": "135",
+      "feel": "4⭐",
+      "notes": "Старт",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 5,
+          "reps": "8",
+          "weight": 80,
+          "prevWeight": null
+        },
+        {
+          "name": "Становая",
+          "muscle": "Спина",
+          "sets": 4,
+          "reps": "6",
+          "weight": 100,
+          "prevWeight": null
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "clientId": "1002",
+      "date": "2024-03-15",
+      "type": "Силовая",
+      "duration": "85",
+      "hr": "136",
+      "feel": "5⭐",
+      "notes": "95кг — рекорд!",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 5,
+          "reps": "8",
+          "weight": 95,
+          "prevWeight": 80
+        },
+        {
+          "name": "Становая",
+          "muscle": "Спина",
+          "sets": 4,
+          "reps": "6",
+          "weight": 115,
+          "prevWeight": 100
+        }
+      ]
+    },
+    {
+      "id": "1773062076313",
+      "clientId": "1773062005137",
+      "date": "2026-03-01",
+      "type": "Силовая",
+      "duration": "60",
+      "hr": "120",
+      "feel": "5⭐ Отлично",
+      "notes": "осторожно,суставы ноют",
+      "exercises": [
+        {
+          "name": "тяга",
+          "muscle": "квадрицепс",
+          "sets": "4",
+          "reps": "12",
+          "weight": 6,
+          "prevWeight": 6
+        }
+      ]
+    },
+    {
+      "id": "1773062158726",
+      "clientId": "1773062005137",
+      "date": "2026-03-03",
+      "type": "Силовая",
+      "duration": "",
+      "hr": "",
+      "feel": "5⭐ Отлично",
+      "notes": "",
+      "exercises": [
+        {
+          "name": "тяга",
+          "muscle": "квадрицепс",
+          "sets": "4",
+          "reps": "12",
+          "weight": 10,
+          "prevWeight": 8
+        }
+      ]
+    }
+  ],
+  "workouts": [
+    {
+      "id": "w1",
+      "clientId": "1001",
+      "date": "2024-01-15",
+      "type": "Силовая",
+      "duration": "60",
+      "hr": "128",
+      "feel": "4⭐",
+      "notes": "Первая",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 4,
+          "reps": "10",
+          "weight": 30,
+          "prevWeight": null
+        },
+        {
+          "name": "Приседания",
+          "muscle": "Ноги",
+          "sets": 4,
+          "reps": "12",
+          "weight": 40,
+          "prevWeight": null
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "clientId": "1001",
+      "date": "2024-02-15",
+      "type": "Силовая",
+      "duration": "60",
+      "hr": "130",
+      "feel": "5⭐",
+      "notes": "Прогресс!",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 4,
+          "reps": "10",
+          "weight": 35,
+          "prevWeight": 30
+        },
+        {
+          "name": "Приседания",
+          "muscle": "Ноги",
+          "sets": 4,
+          "reps": "12",
+          "weight": 47.5,
+          "prevWeight": 40
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "clientId": "1001",
+      "date": "2024-03-15",
+      "type": "Силовая",
+      "duration": "55",
+      "hr": "126",
+      "feel": "5⭐",
+      "notes": "Рекорд!",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 4,
+          "reps": "10",
+          "weight": 40,
+          "prevWeight": 35
+        },
+        {
+          "name": "Приседания",
+          "muscle": "Ноги",
+          "sets": 4,
+          "reps": "12",
+          "weight": 52.5,
+          "prevWeight": 47.5
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "clientId": "1002",
+      "date": "2024-02-01",
+      "type": "Силовая",
+      "duration": "75",
+      "hr": "135",
+      "feel": "4⭐",
+      "notes": "Старт",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 5,
+          "reps": "8",
+          "weight": 80,
+          "prevWeight": null
+        },
+        {
+          "name": "Становая",
+          "muscle": "Спина",
+          "sets": 4,
+          "reps": "6",
+          "weight": 100,
+          "prevWeight": null
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "clientId": "1002",
+      "date": "2024-03-15",
+      "type": "Силовая",
+      "duration": "85",
+      "hr": "136",
+      "feel": "5⭐",
+      "notes": "95кг — рекорд!",
+      "exercises": [
+        {
+          "name": "Жим лёжа",
+          "muscle": "Грудь",
+          "sets": 5,
+          "reps": "8",
+          "weight": 95,
+          "prevWeight": 80
+        },
+        {
+          "name": "Становая",
+          "muscle": "Спина",
+          "sets": 4,
+          "reps": "6",
+          "weight": 115,
+          "prevWeight": 100
+        }
+      ]
+    },
+    {
+      "id": "1773062076313",
+      "clientId": "1773062005137",
+      "date": "2026-03-01",
+      "type": "Силовая",
+      "duration": "60",
+      "hr": "120",
+      "feel": "5⭐ Отлично",
+      "notes": "осторожно,суставы ноют",
+      "exercises": [
+        {
+          "name": "тяга",
+          "muscle": "квадрицепс",
+          "sets": "4",
+          "reps": "12",
+          "weight": 6,
+          "prevWeight": 6
+        }
+      ]
+    },
+    {
+      "id": "1773062158726",
+      "clientId": "1773062005137",
+      "date": "2026-03-03",
+      "type": "Силовая",
+      "duration": "",
+      "hr": "",
+      "feel": "5⭐ Отлично",
+      "notes": "",
+      "exercises": [
+        {
+          "name": "тяга",
+          "muscle": "квадрицепс",
+          "sets": "4",
+          "reps": "12",
+          "weight": 10,
+          "prevWeight": 8
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "m1",
+      "clientId": "1001",
+      "date": "2024-01-15",
+      "weight": 72,
+      "fat": 28,
+      "chest": 90,
+      "waist": 78,
+      "hips": 100,
+      "armR": 28,
+      "armL": 27,
+      "thighR": 58,
+      "thighL": 57,
+      "calf": 36,
+      "notes": "Старт"
+    },
+    {
+      "id": "m2",
+      "clientId": "1001",
+      "date": "2024-02-01",
+      "weight": 70.8,
+      "fat": 27,
+      "chest": 89.5,
+      "waist": 76.5,
+      "hips": 99,
+      "armR": 28,
+      "armL": 27,
+      "thighR": 57.5,
+      "thighL": 57,
+      "calf": 36,
+      "notes": ""
+    },
+    {
+      "id": "m3",
+      "clientId": "1001",
+      "date": "2024-02-15",
+      "weight": 69.5,
+      "fat": 26,
+      "chest": 89,
+      "waist": 75,
+      "hips": 98,
+      "armR": 29,
+      "armL": 28,
+      "thighR": 57,
+      "thighL": 56,
+      "calf": 36,
+      "notes": "Прогресс!"
+    },
+    {
+      "id": "m4",
+      "clientId": "1001",
+      "date": "2024-03-01",
+      "weight": 68.2,
+      "fat": 25,
+      "chest": 88.5,
+      "waist": 73.5,
+      "hips": 97,
+      "armR": 29,
+      "armL": 28,
+      "thighR": 56.5,
+      "thighL": 55.5,
+      "calf": 35.5,
+      "notes": ""
+    },
+    {
+      "id": "m5",
+      "clientId": "1001",
+      "date": "2024-03-15",
+      "weight": 67.2,
+      "fat": 24,
+      "chest": 88,
+      "waist": 72,
+      "hips": 96,
+      "armR": 30,
+      "armL": 29,
+      "thighR": 56,
+      "thighL": 55,
+      "calf": 35,
+      "notes": "Отлично!"
+    },
+    {
+      "id": "m6",
+      "clientId": "1002",
+      "date": "2024-02-01",
+      "weight": 76,
+      "fat": 14,
+      "chest": 98,
+      "waist": 82,
+      "hips": 95,
+      "armR": 35,
+      "armL": 34,
+      "thighR": 58,
+      "thighL": 57,
+      "calf": 39,
+      "notes": "Старт"
+    },
+    {
+      "id": "m7",
+      "clientId": "1002",
+      "date": "2024-03-15",
+      "weight": 80.1,
+      "fat": 14.8,
+      "chest": 101.5,
+      "waist": 83.5,
+      "hips": 96.5,
+      "armR": 37,
+      "armL": 36,
+      "thighR": 59.5,
+      "thighL": 58.5,
+      "calf": 40.5,
+      "notes": "Масса растёт"
+    }
+  ],
+  "nutrition": [
+    {
+      "id": "n1",
+      "clientId": "1001",
+      "date": "2024-01-15",
+      "calFact": 1800,
+      "calNorm": 1650,
+      "prot": 120,
+      "fat": 60,
+      "carb": 200,
+      "water": 1800,
+      "correction": "",
+      "reason": ""
+    },
+    {
+      "id": "n2",
+      "clientId": "1001",
+      "date": "2024-02-15",
+      "calFact": 1700,
+      "calNorm": 1620,
+      "prot": 135,
+      "fat": 55,
+      "carb": 175,
+      "water": 2000,
+      "correction": "Углеводы -20г",
+      "reason": "Вес встал"
+    },
+    {
+      "id": "n3",
+      "clientId": "1001",
+      "date": "2024-03-15",
+      "calFact": 1650,
+      "calNorm": 1580,
+      "prot": 140,
+      "fat": 54,
+      "carb": 168,
+      "water": 2200,
+      "correction": "Угл. +15г в тр.дни",
+      "reason": "Нагрузка выросла"
+    },
+    {
+      "id": "n4",
+      "clientId": "1002",
+      "date": "2024-02-01",
+      "calFact": 2800,
+      "calNorm": 3100,
+      "prot": 180,
+      "fat": 90,
+      "carb": 320,
+      "water": 2500,
+      "correction": "Углеводы +80г",
+      "reason": "Нужен профицит"
+    },
+    {
+      "id": "n5",
+      "clientId": "1002",
+      "date": "2024-03-15",
+      "calFact": 3100,
+      "calNorm": 3200,
+      "prot": 200,
+      "fat": 95,
+      "carb": 362,
+      "water": 2700,
+      "correction": "Креатин 5г/день",
+      "reason": "Поддержать силу"
+    }
+  ],
+  "notes": [
+    {
+      "id": "1773153565192",
+      "ts": "2026-03-10T14:39:25.192Z",
+      "clientId": "1773153565191",
+      "text": "Силина Светлана"
+    }
+  ],
+  "measures": [
+    {
+      "id": "m1",
+      "clientId": "1001",
+      "date": "2024-01-15",
+      "weight": 72,
+      "fat": 28,
+      "chest": 90,
+      "waist": 78,
+      "hips": 100,
+      "armR": 28,
+      "armL": 27,
+      "thighR": 58,
+      "thighL": 57,
+      "calf": 36,
+      "notes": "Старт"
+    },
+    {
+      "id": "m2",
+      "clientId": "1001",
+      "date": "2024-02-01",
+      "weight": 70.8,
+      "fat": 27,
+      "chest": 89.5,
+      "waist": 76.5,
+      "hips": 99,
+      "armR": 28,
+      "armL": 27,
+      "thighR": 57.5,
+      "thighL": 57,
+      "calf": 36,
+      "notes": ""
+    },
+    {
+      "id": "m3",
+      "clientId": "1001",
+      "date": "2024-02-15",
+      "weight": 69.5,
+      "fat": 26,
+      "chest": 89,
+      "waist": 75,
+      "hips": 98,
+      "armR": 29,
+      "armL": 28,
+      "thighR": 57,
+      "thighL": 56,
+      "calf": 36,
+      "notes": "Прогресс!"
+    },
+    {
+      "id": "m4",
+      "clientId": "1001",
+      "date": "2024-03-01",
+      "weight": 68.2,
+      "fat": 25,
+      "chest": 88.5,
+      "waist": 73.5,
+      "hips": 97,
+      "armR": 29,
+      "armL": 28,
+      "thighR": 56.5,
+      "thighL": 55.5,
+      "calf": 35.5,
+      "notes": ""
+    },
+    {
+      "id": "m5",
+      "clientId": "1001",
+      "date": "2024-03-15",
+      "weight": 67.2,
+      "fat": 24,
+      "chest": 88,
+      "waist": 72,
+      "hips": 96,
+      "armR": 30,
+      "armL": 29,
+      "thighR": 56,
+      "thighL": 55,
+      "calf": 35,
+      "notes": "Отлично!"
+    },
+    {
+      "id": "m6",
+      "clientId": "1002",
+      "date": "2024-02-01",
+      "weight": 76,
+      "fat": 14,
+      "chest": 98,
+      "waist": 82,
+      "hips": 95,
+      "armR": 35,
+      "armL": 34,
+      "thighR": 58,
+      "thighL": 57,
+      "calf": 39,
+      "notes": "Старт"
+    },
+    {
+      "id": "m7",
+      "clientId": "1002",
+      "date": "2024-03-15",
+      "weight": 80.1,
+      "fat": 14.8,
+      "chest": 101.5,
+      "waist": 83.5,
+      "hips": 96.5,
+      "armR": 37,
+      "armL": 36,
+      "thighR": 59.5,
+      "thighL": 58.5,
+      "calf": 40.5,
+      "notes": "Масса растёт"
+    }
+  ]
+}

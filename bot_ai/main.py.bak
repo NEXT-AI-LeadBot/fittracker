@@ -1,0 +1,27 @@
+"""
+FitTracker PRO — Telegram Bot
+Точка входа: запуск polling
+"""
+import asyncio
+from aiogram import Bot, Dispatcher
+from aiogram.fsm.storage.memory import MemoryStorage
+
+from config import BOT_TOKEN, TRAINER_IDS
+from handlers.commands import router as commands_router
+from handlers.messages import router as messages_router
+
+
+async def main():
+    bot = Bot(token=BOT_TOKEN)
+    dp = Dispatcher(storage=MemoryStorage())
+
+    dp.include_router(commands_router)
+    dp.include_router(messages_router)
+
+    print("🤖 FitTracker Bot запущен!")
+    print(f"   Тренеры с доступом: {TRAINER_IDS or 'все'}")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

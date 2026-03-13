@@ -1,0 +1,142 @@
+RA_AI_TRAINER_BOT started (NO COMMAND MODE)
+Panel on :3210/panel
+RA_AI_TRAINER_BOT started (NO COMMAND MODE)
+Panel on :3210/panel
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+node:net:1940
+    const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+               ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3210
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3210
+}
+
+Node.js v22.22.0
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+node:net:1940
+    const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+               ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3210
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3210
+}
+
+Node.js v22.22.0
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+node:net:1940
+    const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+               ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3210
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3210
+}
+
+Node.js v22.22.0
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+node:net:1940
+    const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+               ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3210
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3210
+}
+
+Node.js v22.22.0
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+node:net:1940
+    const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+               ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3210
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3210
+}
+
+Node.js v22.22.0
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+node:net:1940
+    const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+               ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3210
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3210
+}
+
+Node.js v22.22.0
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ
+RA_AI_TRAINER_BOT started (WEBHOOK MODE)
+Panel on :3210/panel
+Webhook set: https://raaipro.com/bot8688971227:AAHaZD-33yG90OIL5_CTbnQVyxiHNFOV4aQ

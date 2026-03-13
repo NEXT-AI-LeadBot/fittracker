@@ -1,0 +1,13 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "login": "admin",
+      "password_hash": "aefe38b846deebe26fea251be9931648bb90dae09e360ab03c546b8791fdfd66",
+      "name": "Администратор",
+      "is_superadmin": true,
+      "paid_until": "2099-12-31",
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+import json
+import math
+import sys
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+FONT_REG = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+FONT_BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+W, H = 1754, 1240
+MARGIN = 70
+LINE = 38
+
+BG = (248, 250, 252)
+PANEL = (255, 255, 255)
+TEXT = (17, 24, 39)
+MUTED = (100, 116, 139)
+ACCENT = (22, 163, 74)
+BLUE = (37, 99, 235)
+BORDER = (226, 232, 240)
+WARN = (234, 88, 12)
+
+
+def font(size, bold=False):
+    return ImageFont.truetype(FONT_BOLD if bold else FONT_REG, size)
+
+
+def normalize(data):
+    clients = data.get('clients') or {}
+    if isinstance(clients, list):
+        clients = {str(c.get('id')): c for c in clients}
+    logs = data.get('logs') if isinstance(data.get('logs'), list) else []
+    workouts = data.get('workouts') if isinstance(data.get('workouts'), list) else logs
+    if not workouts:
+        workouts = logs
+    measurements = data.get('measurements') if isinstance(data.get('measurements'), list) else []
+    measures = data.get('measures') if isinstance(data.get('measures'), list) else measurements
+    if not measures:
+        measures = measurements
+    return {
+        'clients': clients,
+        'workouts': workouts,
+        'measures': measures,
+        'nutrition': data.get('nutrition') if isinstance(data.get('nutrition'), list) else [],
+    }
+
+
+def draw_text(draw, xy, text, *, size=24, fill=TEXT, bold=False, anchor='la'):
+    draw.text(xy, str(text), font=font(size, bold), fill=fill, anchor=anchor)
+
+
+def panel(draw, box, fill=PANEL, outline=BORDER):
+    draw.rounded_rectangle(box, radius=24, fill=fill, outline=outline, width=2)
+
+
+def metric(draw, box, title, value, color=ACCENT):
+    panel(draw, box)
+    x1, y1, x2, y2 = box
+    draw_text(draw, (x1 + 24, y1 + 34), title, size=20, fill=MUTED, bold=True)
+    draw_text(draw, (x1 + 24, y1 + 92), value, size=38, fill=color, bold=True)
+
+
+def make_page():
+    img = Image.new('RGB', (W, H), BG)
+    return img, ImageDraw.Draw(img)
+
+
+def truncate(text, limit=70):
+    text = str(text or '').strip()
+    return text if len(text) <= limit else text[:limit - 1] + '…'
+
+
+def add_table_page(title, subtitle, columns, rows):
+    pages = []
+    idx = 0
+    per_page = 22
+    while idx < max(len(rows), 1):
+        img, draw = make_page()
+        draw.rounded_rectangle((MARGIN, 40, W - MARGIN, 150), radius=28, fill=(15, 23, 42))
+        draw_text(draw, (MARGIN + 30, 82), title, size=42, fill=(255, 255, 255), bold=True)
+        draw_text(draw, (MARGIN + 30, 122), subtitle, size=24, fill=(191, 219, 254))
+        y = 190
+        widths = [c[1] for c in columns]
+        xs = [MARGIN]
+        for width in widths[:-1]:
+            xs.append(xs[-1] + width)
+        draw.rounded_rectangle((MARGIN, y, W - MARGIN, y + 52), radius=18, fill=(226, 232, 240))
+        for (label, _), x in zip(columns, xs):
+            draw_text(draw, (x + 16, y + 30), label, size=18, fill=MUTED, bold=True)
+        y += 66
+        chunk = rows[idx:idx + per_page]
+        if not chunk:
+            panel(draw, (MARGIN, y, W - MARGIN, y + 120))
+            draw_text(draw, (W / 2, y + 60), 'Нет данных', size=28, fill=MUTED, bold=True, anchor='mm')
+        for row in chunk:
+            panel(draw, (MARGIN, y, W - MARGIN, y + 42), fill=(255, 255, 255), outline=BORDER)
+            for cell, x in zip(row, xs):
+                draw_text(draw, (x + 16, y + 25), truncate(cell, 28), size=18, fill=TEXT)
+            y += 48
+        pages.append(img)
+        idx += per_page
+    return pages
+
+
+def main():
+    _, data_path, client_id, out_path = sys.argv
+    data = normalize(json.loads(Path(data_path).read_text(encoding='utf-8')))
+    client = data['clients'].get(str(client_id))
+    if not client:
+        raise SystemExit('client_not_found')
+
+    measures = sorted([m for m in data['measures'] if str(m.get('clientId')) == str(client_id)], key=lambda x: str(x.get('date') or ''))
+    workouts = sorted([w for w in data['workouts'] if str(w.get('clientId')) == str(client_id)], key=lambda x: str(x.get('date') or ''))
+    nutrition = sorted([n for n in data['nutrition'] if str(n.get('clientId')) == str(client_id)], key=lambda x: str(x.get('date') or ''))
+    first = measures[0] if measures else None
+    last = measures[-1] if measures else None
+    current_weight = last.get('weight') if last and last.get('weight') is not None else client.get('sw', '—')
+    sw = client.get('sw') or 0
+    gw = client.get('gw') or 0
+    progress = 0
+    if sw and gw and sw != gw and current_weight not in (None, ''):
+        progress = max(0, min(100, round(abs(sw - float(current_weight)) / abs(sw - gw) * 100)))
+
+    pages = []
+    img, draw = make_page()
+    draw.rounded_rectangle((MARGIN, 40, W - MARGIN, 170), radius=28, fill=(15, 23, 42))
+    draw_text(draw, (MARGIN + 30, 86), 'FitTracker PRO', size=46, fill=(255, 255, 255), bold=True)
+    draw_text(draw, (MARGIN + 30, 132), f"Отчет клиента: {client.get('fname','')} {client.get('lname','')}", size=28, fill=(187, 247, 208))
+    draw_text(draw, (W - MARGIN - 30, 90), f"Дата: {Path(out_path).stem.split('_')[-1]}", size=22, fill=(191, 219, 254), anchor='ra')
+    draw_text(draw, (W - MARGIN - 30, 130), f"Цель: {client.get('goal','—')}", size=22, fill=(191, 219, 254), anchor='ra')
+
+    metric(draw, (MARGIN, 210, 560, 370), 'Текущий вес', f"{current_weight} кг")
+    metric(draw, (590, 210, 1080, 370), 'Прогресс к цели', f"{progress}%", color=BLUE)
+    metric(draw, (1110, 210, 1600, 370), 'Тренировок', str(len(workouts)), color=WARN)
+
+    panel(draw, (MARGIN, 410, W - MARGIN, 680))
+    draw_text(draw, (MARGIN + 30, 455), 'Профиль клиента', size=32, fill=TEXT, bold=True)
+    profile_lines = [
+        f"Имя: {client.get('fname','')} {client.get('lname','')}",
+        f"Возраст: {client.get('age','—')}    Пол: {client.get('gender','—')}    Рост: {client.get('height','—')} см",
+        f"Стартовый вес: {client.get('sw','—')} кг    Целевой вес: {client.get('gw','—')} кг    Активность: {client.get('activity','—')}",
+        f"Телефон: {client.get('phone','—')}    Дата старта: {client.get('startDate','—')}",
+        f"Заметки: {truncate(client.get('notes','—'), 140)}",
+    ]
+    yy = 510
+    for line_text in profile_lines:
+        draw_text(draw, (MARGIN + 30, yy), line_text, size=24, fill=TEXT)
+        yy += 42
+
+    panel(draw, (MARGIN, 720, W - MARGIN, H - 60))
+    draw_text(draw, (MARGIN + 30, 765), 'Краткая сводка', size=32, fill=TEXT, bold=True)
+    summary = [
+        f"Замеров: {len(measures)}",
+        f"Тренировок: {len(workouts)}",
+        f"Записей по питанию: {len(nutrition)}",
+        f"Последний замер: {last.get('date') if last else 'нет данных'}",
+    ]
+    yy = 820
+    for line_text in summary:
+        draw_text(draw, (MARGIN + 30, yy), line_text, size=24, fill=TEXT)
+        yy += 40
+    pages.append(img)
+
+    measure_rows = []
+    prev = None
+    for m in measures:
+        delta = '—'
+        if prev and prev.get('weight') not in (None, '') and m.get('weight') not in (None, ''):
+            delta = f"{float(m.get('weight')) - float(prev.get('weight')):+.1f}"
+        measure_rows.append([
+            m.get('date','—'),
+            f"{m.get('weight','—')}",
+            f"{m.get('fat','—')}",
+            f"{m.get('waist','—')}",
+            f"{m.get('hips','—')}",
+            delta,
+            truncate(m.get('notes','—'), 24),
+        ])
+        prev = m
+    pages += add_table_page(
+        'Замеры клиента',
+        f"{client.get('fname','')} {client.get('lname','')}",
+        [('Дата', 170), ('Вес', 120), ('% жира', 120), ('Талия', 120), ('Бедра', 120), ('Δ вес', 120), ('Комментарий', 844)],
+        measure_rows,
+    )
+
+    workout_rows = []
+    for w in workouts:
+        exercises = w.get('exercises') or []
+        if not exercises:
+            workout_rows.append([w.get('date','—'), w.get('type','—'), '—', '—', '—', '—', truncate(w.get('notes','—'), 30)])
+        for e in exercises:
+            workout_rows.append([
+                w.get('date','—'),
+                w.get('type','—'),
+                truncate(e.get('name','—'), 18),
+                f"{e.get('sets','—')}x{e.get('reps','—')}",
+                f"{e.get('weight','—')}",
+                f"{w.get('duration','—')} мин",
+                truncate(w.get('notes','—') or w.get('feel','—'), 30),
+            ])
+    pages += add_table_page(
+        'Тренировки',
+        f"{client.get('fname','')} {client.get('lname','')}",
+        [('Дата', 150), ('Тип', 150), ('Упражнение', 360), ('Подходы', 150), ('Вес', 120), ('Длит.', 140), ('Комментарий', 614)],
+        workout_rows,
+    )
+
+    nutrition_rows = []
+    for n in nutrition:
+        nutrition_rows.append([
+            n.get('date','—'),
+            f"{n.get('calFact','—')}",
+            f"{n.get('calNorm','—')}",
+            f"{n.get('prot','—')}/{n.get('fat','—')}/{n.get('carb','—')}",
+            f"{n.get('water','—')}",
+            truncate(n.get('correction','—'), 20),
+            truncate(n.get('reason','—'), 28),
+        ])
+    pages += add_table_page(
+        'Питание',
+        f"{client.get('fname','')} {client.get('lname','')}",
+        [('Дата', 150), ('Факт', 120), ('Норма', 120), ('Б/Ж/У', 200), ('Вода', 120), ('Коррекция', 300), ('Причина', 534)],
+        nutrition_rows,
+    )
+
+    rgb_pages = [img.convert('RGB') for img in pages]
+    rgb_pages[0].save(out_path, 'PDF', resolution=150.0, save_all=True, append_images=rgb_pages[1:])
+
+if __name__ == '__main__':
+    main()
